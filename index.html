@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Seguimiento de Contrataciones — Secretaría de Cultura</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen">
+
+  <!-- CONTENEDOR DE NOTIFICACIONES TOAST -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- ===================================================================== -->
+  <!-- VISTA 1: INICIO DE SESIÓN                                             -->
+  <!-- ===================================================================== -->
+  <div id="vista-login" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#3a0d1b] via-[#691C32] to-slate-900">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/20">
+      <div class="bg-[#691C32] px-6 py-7 text-white text-center">
+        <p class="text-[11px] font-extrabold uppercase tracking-widest text-amber-300 mb-1">
+          Secretaría de Cultura · Subdirección de Gestión Institucional
+        </p>
+        <h1 class="text-2xl font-extrabold leading-tight">Seguimiento de Contrataciones</h1>
+        <p class="text-xs text-rose-100 mt-1.5">Control procedimental, presupuesto Cap. 3000 y cierre SICOP</p>
+      </div>
+
+      <form id="form-login" onsubmit="iniciarSesion(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1">Usuario</label>
+          <input id="login-usuario" type="text" required autocomplete="username" placeholder="Ej. supervisor o admin.subsecretaria"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#691C32]" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1">Contraseña</label>
+          <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#691C32]" />
+        </div>
+        <p id="login-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl border border-rose-200"></p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#691C32] hover:bg-[#521426] text-white text-sm font-extrabold transition shadow-md">
+          Ingresar al Sistema
+        </button>
+
+        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span id="login-estado-conexion" class="font-bold text-emerald-700">Conectando a servidor...</span>
+          <button type="button" onclick="abrirModalUrlSheets()" class="underline font-semibold text-[#691C32]">Enlace / Servidor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VISTA 2: APLICACIÓN PRINCIPAL                                         -->
+  <!-- ===================================================================== -->
+  <div id="vista-app" class="hidden min-h-screen flex flex-col">
+
+    <!-- ENCABEZADO INSTITUCIONAL -->
+    <header class="bg-[#691C32] text-white shadow-lg sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-300 text-[#691C32] font-extrabold flex items-center justify-center text-sm shadow">
+            SC
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-sm sm:text-base font-extrabold tracking-tight">Seguimiento de Contrataciones</h1>
+              <span id="badge-conexion" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-400/20 text-emerald-200 border border-emerald-300/30">
+                En vivo
+              </span>
+            </div>
+            <p id="header-usuario-info" class="text-[11px] text-rose-100 font-medium"></p>
+          </div>
+        </div>
+
+        <!-- SEMÁFOROS INDIVIDUALES DE LA UNIDAD (SOLO UNIDADES ADMINISTRATIVAS) -->
+        <div id="header-semaforos-unidad" class="hidden flex items-center gap-2">
+          <div class="bg-white/10 border border-white/20 rounded-xl px-3 py-1.5">
+            <span class="block text-[9px] uppercase font-extrabold text-amber-200">Mi Avance Proceso</span>
+            <span id="header-sem-proceso" class="text-xs font-extrabold text-white">0%</span>
+          </div>
+          <div class="bg-white/10 border border-white/20 rounded-xl px-3 py-1.5">
+            <span class="block text-[9px] uppercase font-extrabold text-emerald-200">Mi Recurso Pagado</span>
+            <span id="header-sem-pagado" class="text-xs font-extrabold text-white">0%</span>
+          </div>
+        </div>
+
+        <!-- CUENTA REGRESIVA CIERRE SICOP (RECUADRO AMARILLO DESTACADO) -->
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <div class="bg-amber-300 text-slate-950 border-2 border-amber-100 rounded-2xl px-4 py-2 flex items-center gap-3 shadow-md">
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-slate-900 font-extrabold">Cierre SICOP</p>
+              <div class="flex items-center gap-1.5">
+                <p id="sicop-fecha-texto" class="text-[11px] font-bold text-slate-800 tabular-nums">2026-11-30</p>
+                <button type="button" onclick="abrirEditarFechaSicop()" title="Editar fecha de cierre SICOP"
+                  class="solo-supervisor hidden px-1.5 py-0.5 rounded bg-slate-900/15 hover:bg-slate-900/25 text-[10px] font-extrabold text-slate-950">
+                  Editar
+                </button>
+              </div>
+            </div>
+            <div class="text-right">
+              <span id="sicop-dias-habiles" class="text-2xl sm:text-3xl font-extrabold text-[#691C32] leading-none tabular-nums">--</span>
+              <span class="block text-[9px] uppercase font-extrabold text-slate-900">días hábiles</span>
+            </div>
+          </div>
+
+          <button type="button" onclick="toggleCalendarioCortes()" class="px-3 py-2 rounded-xl bg-white hover:bg-amber-100 text-[#691C32] text-xs font-extrabold transition shadow-xs">
+            Calendario y Festivos
+          </button>
+
+          <select id="select-ejercicio" onchange="cambiarEjercicioGlobal(this.value)"
+            class="px-3 py-2 rounded-xl bg-rose-950/70 border border-white/20 text-white text-xs font-extrabold">
+            <option value="2026">Ejercicio 2026</option>
+            <option value="2025">Ejercicio 2025</option>
+            <option value="2027">Ejercicio 2027</option>
+          </select>
+
+          <button type="button" onclick="exportarCSV()" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition">
+            Exportar CSV
+          </button>
+
+          <button type="button" onclick="cerrarSesion()" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
+            Salir
+          </button>
+        </div>
+      </div>
+
+      <!-- PANEL DESPLEGABLE DE CALENDARIO, CORTES Y DÍAS INHÁBILES -->
+      <div id="panel-calendario-cortes" class="hidden bg-rose-950/95 border-t border-white/15 px-4 py-4">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-4 text-slate-900">
+          <!-- Calendario Mensual -->
+          <div class="bg-white rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <button type="button" onclick="cambiarMesCalendario(-1)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">&lt;</button>
+              <span id="cal-mes-titulo" class="text-xs font-extrabold uppercase text-[#691C32]"></span>
+              <button type="button" onclick="cambiarMesCalendario(1)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">&gt;</button>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-extrabold text-slate-400">
+              <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+            </div>
+            <div id="cal-dias-grid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
+          </div>
+
+          <!-- Cortes de Evaluación -->
+          <div class="bg-white rounded-2xl p-4 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase text-[#691C32]">Fechas de Corte Registradas</h3>
+            <div class="solo-supervisor hidden grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="nuevo-corte-nombre" type="text" placeholder="Nombre corte" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs" />
+              <input id="nuevo-corte-fecha" type="date" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs" />
+              <div class="flex gap-1">
+                <input id="nuevo-corte-meta" type="number" min="0" max="100" placeholder="Meta %" class="w-full px-2 py-1.5 rounded-xl border border-slate-300 text-xs" />
+                <button type="button" onclick="agregarCorteSupervisor()" class="px-3 py-1.5 rounded-xl bg-[#691C32] text-white text-xs font-bold">+</button>
+              </div>
+            </div>
+            <div id="lista-cortes-registrados" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
+          </div>
+
+          <!-- Días Festivos / Inhábiles -->
+          <div class="bg-white rounded-2xl p-4 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase text-amber-700">Días Inhábiles / Festivos</h3>
+            <div class="solo-supervisor hidden flex gap-2">
+              <input id="nuevo-festivo-fecha" type="date" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs" />
+              <input id="nuevo-festivo-desc" type="text" placeholder="Motivo (DOF / Interno)" class="flex-1 px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs" />
+              <button type="button" onclick="agregarFestivoSupervisor()" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold">+ Festivo</button>
+            </div>
+            <div id="lista-festivos-registrados" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-5">
+
+      <!-- BARRA DE PESTAÑAS -->
+      <nav class="bg-white p-2 rounded-2xl border border-slate-200 flex flex-wrap gap-1.5 shadow-2xs">
+        <button type="button" data-tab="procedimientos" onclick="cambiarTab('procedimientos')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold">Procedimientos</button>
+        <button type="button" data-tab="consolidados" onclick="cambiarTab('consolidados')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold">Consolidados</button>
+        <button type="button" data-tab="checklist" onclick="cambiarTab('checklist')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold">Checklist de Hitos</button>
+        <button type="button" data-tab="formalizados" onclick="cambiarTab('formalizados')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold">Contratos Formalizados</button>
+        <button type="button" data-tab="comprometido" onclick="cambiarTab('comprometido')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold">Recurso Comprometido</button>
+        <button type="button" data-tab="semaforo" onclick="cambiarTab('semaforo')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold">Semáforos</button>
+        <button type="button" data-tab="simulador" onclick="cambiarTab('simulador')" class="tab-btn solo-supervisor hidden px-3.5 py-2 rounded-xl text-xs font-bold">Simulador Cierre SICOP</button>
+        <button type="button" data-tab="historico" onclick="cambiarTab('historico')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold">Histórico y Desempeño</button>
+        <button type="button" data-tab="config" onclick="cambiarTab('config')" class="tab-btn solo-supervisor hidden px-3.5 py-2 rounded-xl text-xs font-bold">Configuración y Usuarios</button>
+      </nav>
+
+      <!-- TARJETAS KPI SUPERIORES -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+          <span class="text-[11px] font-extrabold uppercase text-slate-400">Procedimientos Activos</span>
+          <p id="kpi-total-procs" class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">0</p>
+          <span id="kpi-sub-procs" class="text-[11px] text-slate-500"></span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+          <span class="text-[11px] font-extrabold uppercase text-slate-400">Monto Autorizado Cap. 3000</span>
+          <p id="kpi-monto-total" class="text-2xl font-extrabold text-[#691C32] mt-1 tabular-nums">$0.00</p>
+          <span id="kpi-sub-monto" class="text-[11px] text-slate-500"></span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+          <span class="text-[11px] font-extrabold uppercase text-slate-400">Avance Promedio Comprobado</span>
+          <p id="kpi-avance-prom" class="text-2xl font-extrabold text-amber-700 mt-1 tabular-nums">0%</p>
+          <span id="kpi-sub-avance" class="text-[11px] text-slate-500"></span>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+          <span class="text-[11px] font-extrabold uppercase text-slate-400">Contratos Formalizados</span>
+          <p id="kpi-firmados" class="text-2xl font-extrabold text-emerald-700 mt-1 tabular-nums">0</p>
+          <span id="kpi-sub-firmados" class="text-[11px] text-slate-500"></span>
+        </div>
+      </section>
+
+      <!-- PANEL 1: SÁBANA DE PROCEDIMIENTOS -->
+      <section id="panel-procedimientos" class="tab-panel space-y-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 flex-1">
+            <select id="filtro-sector" onchange="onCambioFiltroSector()" class="solo-supervisor hidden px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50">
+              <option value="TODOS">Todos los Sectores (35)</option>
+              <option value="Sector Central">Sector Central (23)</option>
+              <option value="Sector Coordinados">Sector Coordinados (12)</option>
+            </select>
+            <select id="filtro-unidad" onchange="renderTablaProcedimientos()" class="solo-supervisor hidden px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50 max-w-xs">
+              <option value="TODAS">Todas las Unidades</option>
+            </select>
+            <select id="filtro-tipo" onchange="renderTablaProcedimientos()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50">
+              <option value="TODOS">Todos los Tipos</option>
+              <option value="LPN">Licitación Pública (LPN)</option>
+              <option value="ITP">Invitación a Cuando Menos 3 (ITP)</option>
+              <option value="AD">Adjudicación Directa (AD)</option>
+            </select>
+            <input id="filtro-busqueda" type="text" oninput="renderTablaProcedimientos()" placeholder="Buscar expediente, objeto, partida o folio..."
+              class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="abrirModalCargaMasiva()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
+              Carga Masiva CSV
+            </button>
+            <button type="button" onclick="abrirModalProcedimiento()" class="px-4 py-2 rounded-xl bg-[#691C32] hover:bg-[#521426] text-white text-xs font-extrabold transition shadow-xs">
+              + Nuevo Procedimiento
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-2xs">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-500">
+                <th class="px-3.5 py-3">Folio / Objeto</th>
+                <th class="px-3.5 py-3">Unidad / Participantes</th>
+                <th class="px-3.5 py-3">Tipo / Partidas</th>
+                <th class="px-3.5 py-3 text-right">Monto</th>
+                <th class="px-3.5 py-3 text-center">Avance</th>
+                <th class="px-3.5 py-3">Etapa Actual</th>
+                <th class="px-3.5 py-3 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-procedimientos" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PANEL 2: PROCEDIMIENTOS CONSOLIDADOS Y CONTRATOS MARCO -->
+      <section id="panel-consolidados" class="tab-panel hidden space-y-5">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900">Procedimientos Consolidados</h2>
+            <p class="text-xs text-slate-500">Cada unidad adherida selecciona sus partidas del Cap. 3000 y montos; su avance individual alimenta el total de la contratación.</p>
+          </div>
+          <button type="button" onclick="abrirModalProcedimiento(null, true)" class="px-4 py-2 rounded-xl bg-[#691C32] text-white text-xs font-extrabold">
+            + Nuevo Procedimiento Consolidado
+          </button>
+        </div>
+
+        <div id="contenedor-consolidados" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Contratos Marco (Registro Informativo Independiente)</h3>
+              <p class="text-xs text-slate-500">No alteran el conteo ni el porcentaje de avance de los procedimientos ordinarios.</p>
+            </div>
+            <button type="button" onclick="abrirModalProcedimiento(null, false, true)" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-extrabold">
+              + Registrar Contrato Marco
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-500">
+                  <th class="px-3 py-2">Folio / Instrumento</th>
+                  <th class="px-3 py-2">Unidad</th>
+                  <th class="px-3 py-2">Proveedor</th>
+                  <th class="px-3 py-2 text-right">Monto Referencial</th>
+                  <th class="px-3 py-2 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-contratos-marco" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 3: CHECKLIST DE HITOS -->
+      <section id="panel-checklist" class="tab-panel hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex-1 min-w-[240px]">
+            <label class="block text-[11px] font-extrabold uppercase text-slate-500 mb-1">Seleccionar Procedimiento</label>
+            <select id="select-proc-checklist" onchange="renderChecklistActivo()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"></select>
+          </div>
+          <div id="resumen-checklist-proc" class="text-right"></div>
+        </div>
+        <div id="contenedor-checklist-hitos" class="space-y-3"></div>
+      </section>
+
+      <!-- PANEL 4: CONTRATOS FORMALIZADOS -->
+      <section id="panel-formalizados" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-500">
+                <th class="px-3.5 py-3">Contrato / Folio</th>
+                <th class="px-3.5 py-3">Unidad</th>
+                <th class="px-3.5 py-3">Objeto</th>
+                <th class="px-3.5 py-3 text-right">Monto Contratado</th>
+                <th class="px-3.5 py-3 text-right">Pagado</th>
+                <th class="px-3.5 py-3 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-formalizados" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PANEL 5: RECURSO COMPROMETIDO -->
+      <section id="panel-comprometido" class="tab-panel hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-500">
+                <th class="px-3.5 py-3">Contrato / Unidad</th>
+                <th class="px-3.5 py-3 text-right">Recurso Comprometido</th>
+                <th class="px-3.5 py-3 text-right">Ejercido / Pagado</th>
+                <th class="px-3.5 py-3 text-right">Saldo por Ejercer</th>
+                <th class="px-3.5 py-3 text-center">% Ejercido</th>
+                <th class="px-3.5 py-3 text-right">Pagos</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-comprometido" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PANEL 6: SEMÁFOROS SEPARADOS (CONTRATACIONES VS RECURSO COMPROMETIDO) -->
+      <section id="panel-semaforo" class="tab-panel hidden space-y-6">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900">Tableros de Semáforos Separados</h2>
+            <p id="semaforo-subtitulo-rol" class="text-xs text-slate-500">1) Semáforo de Contrataciones y 2) Semáforo de Recurso Comprometido.</p>
+          </div>
+          <button type="button" onclick="abrirModalColumnasSemaforo()" class="solo-supervisor hidden px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">
+            Editar Columnas Contrataciones
+          </button>
+        </div>
+
+        <!-- 1. SEMÁFORO DE CONTRATACIONES -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-[#691C32]"></span>
+            <h3 class="text-sm font-extrabold uppercase tracking-wide text-[#691C32]">1. Semáforo de Contrataciones (Avance Procedimental)</h3>
+          </div>
+
+          <div id="wrap-sem-cont-central" class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <div class="px-4 py-3 bg-[#691C32] text-white text-xs font-extrabold uppercase">Semáforo de Contrataciones — Sector Central</div>
+            <table class="w-full text-left border-collapse">
+              <thead id="thead-semaforo-central"></thead>
+              <tbody id="tbody-semaforo-central"></tbody>
+              <tfoot id="tfoot-semaforo-central"></tfoot>
+            </table>
+          </div>
+
+          <div id="wrap-sem-cont-coordinados" class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <div class="px-4 py-3 bg-amber-600 text-white text-xs font-extrabold uppercase">Semáforo de Contrataciones — Sector Coordinados</div>
+            <table class="w-full text-left border-collapse">
+              <thead id="thead-semaforo-coordinados"></thead>
+              <tbody id="tbody-semaforo-coordinados"></tbody>
+              <tfoot id="tfoot-semaforo-coordinados"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2. SEMÁFORO DE RECURSO COMPROMETIDO -->
+        <div class="space-y-4 pt-2 border-t border-slate-200">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-emerald-600"></span>
+            <h3 class="text-sm font-extrabold uppercase tracking-wide text-emerald-800">2. Semáforo de Recurso Comprometido y Ejercido</h3>
+          </div>
+
+          <div id="wrap-sem-comp-central" class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <div class="px-4 py-3 bg-emerald-800 text-white text-xs font-extrabold uppercase">Semáforo Recurso Comprometido — Sector Central</div>
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-500">
+                  <th class="px-3 py-2.5">Unidad Administrativa</th>
+                  <th class="px-3 py-2.5 text-right">Contratos Firmados</th>
+                  <th class="px-3 py-2.5 text-right">Recurso Comprometido</th>
+                  <th class="px-3 py-2.5 text-right">Recurso Pagado / Ejercido</th>
+                  <th class="px-3 py-2.5 text-right">Saldo por Ejercer</th>
+                  <th class="px-3 py-2.5 text-right">% Ejercido</th>
+                  <th class="px-3 py-2.5 text-center">Semáforo Financiero</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-sem-comp-central"></tbody>
+              <tfoot id="tfoot-sem-comp-central"></tfoot>
+            </table>
+          </div>
+
+          <div id="wrap-sem-comp-coordinados" class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <div class="px-4 py-3 bg-teal-700 text-white text-xs font-extrabold uppercase">Semáforo Recurso Comprometido — Sector Coordinados</div>
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-500">
+                  <th class="px-3 py-2.5">Entidad Coordinada</th>
+                  <th class="px-3 py-2.5 text-right">Contratos Firmados</th>
+                  <th class="px-3 py-2.5 text-right">Recurso Comprometido</th>
+                  <th class="px-3 py-2.5 text-right">Recurso Pagado / Ejercido</th>
+                  <th class="px-3 py-2.5 text-right">Saldo por Ejercer</th>
+                  <th class="px-3 py-2.5 text-right">% Ejercido</th>
+                  <th class="px-3 py-2.5 text-center">Semáforo Financiero</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-sem-comp-coordinados"></tbody>
+              <tfoot id="tfoot-sem-comp-coordinados"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 7: SIMULADOR CIERRE SICOP (SOLO SUPERVISOR) -->
+      <section id="panel-simulador" class="tab-panel hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+          <div>
+            <label class="block text-[11px] font-extrabold uppercase text-slate-500 mb-1">Fecha Límite SICOP</label>
+            <input id="sim-fecha-limite" type="date" onchange="actualizarFechaSicop(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-extrabold uppercase text-slate-500 mb-1">Días Hábiles LPN</label>
+            <input id="sim-dias-lpn" type="number" value="25" min="1" oninput="recalcularSimulador()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-extrabold uppercase text-slate-500 mb-1">Días Hábiles ITP</label>
+            <input id="sim-dias-itp" type="number" value="15" min="1" oninput="recalcularSimulador()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-extrabold uppercase text-slate-500 mb-1">Días Hábiles AD</label>
+            <input id="sim-dias-ad" type="number" value="8" min="1" oninput="recalcularSimulador()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+          </div>
+        </div>
+
+        <div id="simulador-resumen-riesgo" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-500">
+                <th class="px-3.5 py-3">Folio / Procedimiento</th>
+                <th class="px-3.5 py-3">Unidad</th>
+                <th class="px-3.5 py-3">Tipo</th>
+                <th class="px-3.5 py-3 text-right">Monto en Riesgo</th>
+                <th class="px-3.5 py-3 text-center">Días Requeridos</th>
+                <th class="px-3.5 py-3 text-center">Diagnóstico SICOP</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-simulador-sicop" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PANEL 8: HISTÓRICO Y DESEMPEÑO -->
+      <section id="panel-historico" class="tab-panel hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900">Histórico e Índice de Desempeño</h2>
+            <p id="historico-subtitulo" class="text-xs text-slate-500"></p>
+          </div>
+          <button type="button" onclick="guardarSnapshotHistorico()" class="solo-supervisor hidden px-4 py-2 rounded-xl bg-[#691C32] text-white text-xs font-extrabold">
+            Guardar Corte Histórico del Ejercicio
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-500">
+                <th class="px-3.5 py-3">Unidad Administrativa</th>
+                <th class="px-3.5 py-3">Sector</th>
+                <th class="px-3.5 py-3 text-center">Avance Proceso</th>
+                <th class="px-3.5 py-3 text-center">% Ejercido</th>
+                <th class="px-3.5 py-3 text-center">Índice Desempeño</th>
+                <th class="px-3.5 py-3 text-center">Histórico (2025 / 2026)</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-desempeno-unidades" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+
+        <div id="contenedor-snapshots-historicos" class="space-y-2"></div>
+      </section>
+
+      <!-- PANEL 9: CONFIGURACIÓN SUPERVISOR -->
+      <section id="panel-config" class="tab-panel hidden space-y-5">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase text-slate-700">Conexión a Servidor / Hoja de Cálculo</h3>
+            <span id="cfg-nube-estado" class="text-xs font-bold text-emerald-700"></span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="cfg-sheets-url" type="url" placeholder="http://localhost:3000 o enlace del túnel hacia tu PC" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <button type="button" onclick="guardarUrlSheetsDesdeConfig()" class="px-4 py-2 rounded-xl bg-[#691C32] text-white text-xs font-bold">Guardar Conexión</button>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase text-slate-700">Fecha Límite Cierre Presupuestal SICOP y Umbrales POBALINES</h3>
+          <div class="flex flex-wrap items-end gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">Fecha Límite Cierre SICOP</label>
+              <input id="cfg-fecha-sicop" type="date" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-amber-50" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">Máximo Adjudicación Directa (AD)</label>
+              <input id="cfg-max-ad" type="number" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">Máximo Invitación a Cuando Menos Tres (ITP)</label>
+              <input id="cfg-max-itp" type="number" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+            </div>
+            <button type="button" onclick="guardarPobalines()" class="px-4 py-2 rounded-xl bg-[#691C32] text-white text-xs font-bold">Guardar Cierre SICOP y POBALINES</button>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase text-slate-700">Catálogo de Hitos y Ponderaciones</h3>
+            <button type="button" onclick="abrirModalNuevoHito()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold">+ Nuevo Hito</button>
+          </div>
+          <div id="lista-config-hitos" class="space-y-2"></div>
+          <button type="button" onclick="guardarConfigHitos()" class="px-4 py-2 rounded-xl bg-[#691C32] text-white text-xs font-bold">Guardar Hitos</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase text-slate-700">Unidades Administrativas (35)</h3>
+              <button type="button" onclick="abrirModalUnidad()" class="px-3 py-1.5 rounded-xl bg-[#691C32] text-white text-xs font-bold">+ Nueva Unidad</button>
+            </div>
+            <div id="lista-config-unidades" class="space-y-1.5 max-h-96 overflow-y-auto text-xs"></div>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase text-slate-700">Usuarios y Contraseñas</h3>
+              <button type="button" onclick="abrirModalUsuario()" class="px-3 py-1.5 rounded-xl bg-[#691C32] text-white text-xs font-bold">+ Nuevo Usuario</button>
+            </div>
+            <div id="lista-config-usuarios" class="space-y-1.5 max-h-96 overflow-y-auto text-xs"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALES                                                               -->
+  <!-- ===================================================================== -->
+
+  <!-- MODAL FECHA CIERRE SICOP -->
+  <div id="modal-fecha-sicop" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Editar Fecha Límite Cierre SICOP</h3>
+        <button type="button" onclick="cerrarModal('modal-fecha-sicop')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600">Esta fecha actualiza automáticamente la cuenta regresiva en días hábiles y el Simulador de Cierre SICOP.</p>
+      <input id="modal-sicop-input" type="date" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" />
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="cerrarModal('modal-fecha-sicop')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancelar</button>
+        <button type="button" onclick="guardarFechaSicopModal()" class="px-4 py-2 rounded-xl bg-[#691C32] text-white text-xs font-extrabold">Guardar Fecha</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL URL SERVIDOR / SHEETS -->
+  <div id="modal-url-sheets" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Configurar Enlace de Sincronización</h3>
+        <button type="button" onclick="cerrarModal('modal-url-sheets')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600">Si accedes desde tu PC usa <code class="bg-slate-100 px-1 rounded">http://localhost:3000</code>; si accedes desde otra red usa tu enlace HTTPS de túnel o Apps Script.</p>
+      <input id="modal-sheets-input" type="url" placeholder="http://localhost:3000" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="cerrarModal('modal-url-sheets')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancelar</button>
+        <button type="button" onclick="guardarUrlSheetsDesdeModal()" class="px-4 py-2 rounded-xl bg-[#691C32] text-white text-xs font-extrabold">Guardar y Conectar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PROCEDIMIENTO (ORDINARIO / CONSOLIDADO / CONTRATO MARCO) -->
+  <div id="modal-procedimiento" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-2xl rounded-2xl p-6 space-y-4 shadow-xl my-8">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="modal-proc-titulo" class="text-base font-extrabold text-slate-900">Nuevo Procedimiento</h3>
+        <button type="button" onclick="cerrarModal('modal-procedimiento')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      </div>
+
+      <form id="form-procedimiento" onsubmit="guardarProcedimiento(event)" class="space-y-4 text-xs">
+        <input type="hidden" id="proc-id" />
+        <input type="hidden" id="proc-es-consolidado" value="0" />
+        <input type="hidden" id="proc-es-marco" value="0" />
+
+        <div id="bloque-unidad-proc" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Unidad Administrativa Convocante / Responsable</label>
+            <select id="proc-unidad" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold"></select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Tipo de Procedimiento</label>
+            <select id="proc-tipo" onchange="evaluarReglaPobalinesModal()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
+              <option value="AD">Adjudicación Directa (AD)</option>
+              <option value="ITP">Invitación a Cuando Menos 3 (ITP)</option>
+              <option value="LPN">Licitación Pública Nacional (LPN)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="font-bold text-slate-600">Folio de Expediente</label>
+              <label class="flex items-center gap-1 text-[10px] font-bold text-amber-700 cursor-pointer">
+                <input id="proc-folio-pendiente" type="checkbox" onchange="toggleFolioPendiente()" /> Pendiente
+              </label>
+            </div>
+            <input id="proc-folio" type="text" required placeholder="Ej. EXP-2026-001" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Fecha Inicio Estimada</label>
+            <input id="proc-fecha-inicio" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Proveedor (si aplica)</label>
+            <input id="proc-proveedor" type="text" placeholder="Razón social" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Objeto de la Contratación</label>
+          <input id="proc-objeto" type="text" required placeholder="Descripción clara del bien, arrendamiento o servicio" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+
+        <!-- PARTIDAS PRESUPUESTALES CAPÍTULO 3000 -->
+        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold uppercase text-[11px] text-slate-700">Partidas Presupuestales (Capítulo 3000)</span>
+            <button type="button" onclick="agregarFilaPartidaModal()" class="px-2.5 py-1 rounded-lg bg-[#691C32] text-white text-[11px] font-bold">+ Partida</button>
+          </div>
+          <div id="contenedor-filas-partidas" class="space-y-2"></div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+            <span class="font-extrabold text-slate-700">Monto Total Calculado:</span>
+            <span id="proc-monto-calculado-texto" class="text-sm font-extrabold text-[#691C32] tabular-nums">$0.00</span>
+          </div>
+          <p id="aviso-pobalines-modal" class="hidden text-[11px] font-bold px-3 py-2 rounded-xl"></p>
+        </div>
+
+        <!-- OPCIONES EXCLUSIVAS DE PROCEDIMIENTO CONSOLIDADO -->
+        <div id="bloque-opciones-consolidado" class="hidden bg-amber-50/70 p-3.5 rounded-2xl border border-amber-200 space-y-2">
+          <label class="flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+            <input id="proc-exclusivo-convocante" type="checkbox" onchange="toggleExclusividadConsolidado()" />
+            Procedimiento exclusivo de la unidad convocante (no permite adhesión de otras unidades)
+          </label>
+          <p class="text-[11px] text-slate-600">
+            Una vez enviado el expediente a Recursos Materiales, la unidad convocante gestionará los hitos conjuntos y cada unidad adherida gestionará sus hitos individuales con las partidas y montos que seleccione.
+          </p>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="cerrarModal('modal-procedimiento')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#691C32] text-white font-extrabold">Guardar Procedimiento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL VALIDAR HITO -->
+  <div id="modal-hito" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-hito-titulo" class="text-base font-extrabold text-slate-900">Validar Hito</h3>
+        <button type="button" onclick="cerrarModal('modal-hito')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      </div>
+      <form id="form-hito" onsubmit="guardarValidacionHito(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="hito-proc-id" />
+        <input type="hidden" id="hito-id" />
+        <input type="hidden" id="hito-adh-unidad-id" />
+
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Estatus del Hito</label>
+          <select id="hito-estado" onchange="actualizarCamposModalHito()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
+            <option value="COMPLETADO">Completado con Soporte</option>
+            <option value="NO_APLICA">No Aplica (N/A)</option>
+            <option value="DEVUELTO">Devuelto con Observaciones (RM)</option>
+            <option value="PENDIENTE">Pendiente</option>
+          </select>
+        </div>
+
+        <div id="campo-hito-fecha">
+          <label class="block font-bold text-slate-600 mb-1">Fecha de Cumplimiento</label>
+          <input id="hito-fecha" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold" />
+        </div>
+
+        <div id="campo-hito-folio">
+          <label class="block font-bold text-slate-600 mb-1">Folio de Oficio / ComprasMX / Contrato</label>
+          <input id="hito-folio" type="text" placeholder="Ej. OF-SC-123/2026" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+
+        <div id="campo-hito-pdf">
+          <label class="block font-bold text-slate-600 mb-1">Evidencia Documental (PDF)</label>
+          <input id="hito-pdf-archivo" type="file" accept="application/pdf" class="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:font-bold file:bg-rose-50 file:text-[#691C32]" />
+          <p id="hito-pdf-actual" class="text-[11px] text-emerald-700 font-semibold mt-1"></p>
+        </div>
+
+        <div id="campo-hito-na" class="hidden">
+          <label class="block font-bold text-slate-600 mb-1">Justificación de No Aplica (N/A)</label>
+          <input id="hito-motivo-na" type="text" placeholder="Fundamento o motivo normativo" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Observaciones</label>
+          <textarea id="hito-obs" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="cerrarModal('modal-hito')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#691C32] text-white font-extrabold">Guardar Hito</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL ADHESIÓN A CONSOLIDADO (CON SELECCIÓN DE PARTIDAS Y MONTOS) -->
+  <div id="modal-adhesion" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-xl rounded-2xl p-6 space-y-4 shadow-xl my-8">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Adherirse a Procedimiento Consolidado</h3>
+          <p id="adhesion-proc-info" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" onclick="cerrarModal('modal-adhesion')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      </div>
+
+      <form id="form-adhesion" onsubmit="guardarAdhesionConsolidado(event)" class="space-y-4 text-xs">
+        <input type="hidden" id="adhesion-proc-id" />
+
+        <div id="bloque-adhesion-unidad">
+          <label class="block font-bold text-slate-600 mb-1">Unidad Administrativa que se Adhiere</label>
+          <select id="adhesion-unidad-id" onchange="renderFilasPartidasAdhesion()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold"></select>
+        </div>
+
+        <!-- PARTIDAS CAPÍTULO 3000 Y MONTOS DE LA UNIDAD ADHERIDA -->
+        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="font-extrabold uppercase text-[11px] text-slate-700 block">Partidas (Capítulo 3000) y Montos de Adhesión</span>
+              <span class="text-[11px] text-slate-500">Selecciona las partidas con las que participa tu unidad y captura el monto de cada una.</span>
+            </div>
+            <button type="button" onclick="agregarFilaPartidaAdhesion()" class="px-2.5 py-1.5 rounded-lg bg-[#691C32] text-white text-[11px] font-bold shrink-0">
+              + Partida
+            </button>
+          </div>
+          <div id="contenedor-filas-partidas-adhesion" class="space-y-2"></div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+            <span class="font-extrabold text-slate-700">Monto Total de Adhesión:</span>
+            <span id="adhesion-monto-total-texto" class="text-sm font-extrabold text-[#691C32] tabular-nums">$0.00</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Oficio de Solicitud de Adhesión</label>
+          <input id="adhesion-oficio" type="text" required placeholder="Ej. OF-UA-2026-045" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="cerrarModal('modal-adhesion')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#691C32] text-white font-extrabold">Confirmar Adhesión</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PAGOS / RECURSO COMPROMETIDO -->
+  <div id="modal-pagos" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-xl rounded-2xl p-6 space-y-4 shadow-xl my-8">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Control de Recurso Comprometido y Pagos</h3>
+          <p id="pagos-contrato-info" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" onclick="cerrarModal('modal-pagos')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      </div>
+
+      <div id="pagos-resumen-barras" class="grid grid-cols-3 gap-2 text-center bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs"></div>
+
+      <form id="form-pago" onsubmit="registrarPagoContrato(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+        <input type="hidden" id="pago-proc-id" />
+        <input id="pago-fecha" type="date" required class="px-2.5 py-2 rounded-xl border border-slate-300" />
+        <input id="pago-monto" type="number" step="0.01" min="0.01" required placeholder="Monto $" class="px-2.5 py-2 rounded-xl border border-slate-300" />
+        <input id="pago-referencia" type="text" required placeholder="CLC / Factura" class="px-2.5 py-2 rounded-xl border border-slate-300" />
+        <button type="submit" class="px-3 py-2 rounded-xl bg-emerald-700 text-white font-extrabold">+ Pago</button>
+      </form>
+
+      <div id="lista-pagos-registrados" class="space-y-1.5 max-h-56 overflow-y-auto text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL COLUMNAS SEMÁFORO -->
+  <div id="modal-columnas-semaforo" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Columnas del Semáforo de Contrataciones</h3>
+        <button type="button" onclick="cerrarModal('modal-columnas-semaforo')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      </div>
+      <div id="lista-config-columnas-semaforo" class="space-y-2 text-xs"></div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="cerrarModal('modal-columnas-semaforo')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Cancelar</button>
+        <button type="button" onclick="guardarColumnasSemaforo()" class="px-4 py-2 rounded-xl bg-[#691C32] text-white font-extrabold">Guardar Columnas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NUEVO HITO -->
+  <div id="modal-nuevo-hito" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Nuevo Hito Normativo</h3>
+        <button type="button" onclick="cerrarModal('modal-nuevo-hito')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      </div>
+      <form id="form-nuevo-hito" onsubmit="crearNuevoHito(event)" class="space-y-3 text-xs">
+        <input id="nh-nombre" type="text" required placeholder="Nombre del hito" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        <select id="nh-fase" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
+          <option value="INDIVIDUAL">Fase Individual (Unidad / Adhesión)</option>
+          <option value="CONJUNTA">Fase Conjunta (RM / ComprasMX / Contrato)</option>
+        </select>
+        <input id="nh-peso" type="number" min="1" max="100" required placeholder="Ponderación (ej. 10)" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="cerrarModal('modal-nuevo-hito')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#691C32] text-white font-extrabold">Crear Hito</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL UNIDAD -->
+  <div id="modal-unidad" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-unidad-titulo" class="text-base font-extrabold text-slate-900">Unidad Administrativa</h3>
+        <button type="button" onclick="cerrarModal('modal-unidad')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      </div>
+      <form id="form-unidad" onsubmit="guardarUnidad(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="uni-id" />
+        <input id="uni-nombre" type="text" required placeholder="Nombre de la Unidad Administrativa" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        <input id="uni-titular" type="text" required placeholder="Titular o Enlace Administrativo" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        <select id="uni-sector" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
+          <option value="Sector Central">Sector Central</option>
+          <option value="Sector Coordinados">Sector Coordinados</option>
+        </select>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="cerrarModal('modal-unidad')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#691C32] text-white font-extrabold">Guardar Unidad</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL USUARIO -->
+  <div id="modal-usuario" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-usuario-titulo" class="text-base font-extrabold text-slate-900">Usuario del Sistema</h3>
+        <button type="button" onclick="cerrarModal('modal-usuario')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      </div>
+      <form id="form-usuario" onsubmit="guardarUsuario(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="usr-id-original" />
+        <input id="usr-nombre" type="text" required placeholder="Nombre completo" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        <input id="usr-username" type="text" required placeholder="Nombre de usuario (login)" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        <input id="usr-password" type="text" required placeholder="Contraseña" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        <select id="usr-rol" onchange="toggleCamposUnidadUsuario()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold">
+          <option value="UNIDAD">Unidad Administrativa</option>
+          <option value="APOYO">Apoyo de Supervisión</option>
+          <option value="SUPERVISOR">Supervisor General</option>
+        </select>
+        <div id="bloque-usr-unidad">
+          <select id="usr-unidad" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold"></select>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="cerrarModal('modal-usuario')" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#691C32] text-white font-extrabold">Guardar Usuario</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CARGA MASIVA CSV -->
+  <div id="modal-carga-masiva" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Carga Masiva de Procedimientos (CSV)</h3>
+        <button type="button" onclick="cerrarModal('modal-carga-masiva')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600">Formato por línea: <code class="bg-slate-100 px-1 rounded">FOLIO,TIPO(LPN/ITP/AD),PARTIDA(3xxx),MONTO,OBJETO</code></p>
+      <textarea id="csv-masivo-texto" rows="6" placeholder="EXP-2026-10,AD,3220,250000,Arrendamiento de equipo de audio" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono"></textarea>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="cerrarModal('modal-carga-masiva')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancelar</button>
+        <button type="button" onclick="procesarCargaMasiva()" class="px-4 py-2 rounded-xl bg-[#691C32] text-white text-xs font-extrabold">Importar Procedimientos</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ESTADO GLOBAL Y SINCRONIZACIÓN LOCAL + SERVIDOR / GOOGLE SHEETS
+    // =========================================================================
+    const STORAGE_LOCAL_KEY = 'sc_seguimiento_bd_v1';
+    const SERVIDOR_URL_KEY = 'sc_servidor_url_v1';
+    const GOOGLE_SHEETS_EXEC_URL = 'https://script.google.com/macros/s/AKfycbyQuUOLZqAxKrws8TS1V_NVm0j-OQNZUH20pD20g4Y2EQp3YzwD1wmiBzn0rCbrjmm_YQ/exec';
+
+    let state = {
+      usuarioActual: null,
+      ejercicioActivo: '2026',
+      datos: crearDatosIniciales(),
+      calAnio: 2026,
+      calMes: new Date().getMonth(),
+      servidorUrl: ''
+    };
+
+    let partidasTempModal = [];
+    let partidasTempAdhesion = [];
+    let intervaloPoll = null;
+
+    function esPerfilSupervisor(u) {
+      return u && (u.rol === 'SUPERVISOR' || u.rol === 'APOYO');
+    }
+
+    function esUrlGoogleSheets(url) {
+      return typeof url === 'string' && url.includes('script.google.com/macros/s/');
+    }
+
+    function obtenerServidorUrl() {
+      const guardado = (localStorage.getItem(SERVIDOR_URL_KEY) || '').trim();
+      if (guardado) return guardado.replace(/\/+$/, '');
+      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        return window.location.origin.replace(/\/+$/, '');
+      }
+      return GOOGLE_SHEETS_EXEC_URL;
+    }
+
+    function leerGoogleSheetsJsonp(url) {
+      return new Promise((resolve) => {
+        const cbName = 'scSheetsCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        const sep = url.includes('?') ? '&' : '?';
+
+        const limpiar = () => {
+          clearTimeout(timer);
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        };
+
+        const timer = setTimeout(() => {
+          limpiar();
+          resolve(null);
+        }, 8000);
+
+        window[cbName] = (payload) => {
+          limpiar();
+          resolve(payload);
+        };
+
+        script.src = `${url}${sep}callback=${cbName}&t=${Date.now()}`;
+        script.onerror = () => {
+          limpiar();
+          resolve(null);
+        };
+        document.body.appendChild(script);
+      });
+    }
+    async function sincronizarConServidor(subirPrimero = false) {
+      state.servidorUrl = obtenerServidorUrl();
+      const badge = document.getElementById('badge-conexion');
+      const loginBadge = document.getElementById('login-estado-conexion');
+      const cfgBadge = document.getElementById('cfg-nube-estado');
+
+      if (!state.servidorUrl) return false;
+
+      try {
+        if (esUrlGoogleSheets(state.servidorUrl)) {
+          if (subirPrimero) {
+            await fetch(state.servidorUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ data: state.datos })
+            });
+          }
+
+          const json = await leerGoogleSheetsJsonp(state.servidorUrl);
+          const srvData = json && json.ok && json.data ? json.data : null;
+
+          if (srvData && typeof srvData === 'object') {
+            const tieneProcsSrv = Array.isArray(srvData.procedimientos) && srvData.procedimientos.length > 0;
+            const tieneProcsLoc = Array.isArray(state.datos.procedimientos) && state.datos.procedimientos.length > 0;
+
+            if (tieneProcsSrv || !tieneProcsLoc) {
+              const strSrv = JSON.stringify(normalizarDatos(srvData));
+              const strLoc = JSON.stringify(state.datos);
+              if (strSrv !== strLoc) {
+                state.datos = normalizarDatos(srvData);
+                guardarLocal();
+                if (state.usuarioActual) refrescarTodo();
+              }
+            } else if (subirPrimero) {
+              await fetch(state.servidorUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ data: state.datos })
+              });
+            }
+
+            if (badge) {
+              badge.textContent = 'Google Sheets en vivo';
+              badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-400/20 text-emerald-200 border border-emerald-300/30';
+            }
+            if (loginBadge) {
+              loginBadge.textContent = 'Conectado a Google Sheets';
+              loginBadge.className = 'font-bold text-emerald-700';
+            }
+            if (cfgBadge) {
+              cfgBadge.textContent = 'Conectado a Google Sheets (/exec)';
+            }
+            return true;
+          }
+        } else {
+          if (subirPrimero) {
+            await fetch(`${state.servidorUrl}/api/datos`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ data: state.datos })
+            });
+          }
+
+          const resp = await fetch(`${state.servidorUrl}/api/datos`, { cache: 'no-store' });
+          if (resp.ok) {
+            const json = await resp.json();
+            const srvData = json && json.data ? json.data : null;
+            if (srvData && typeof srvData === 'object') {
+              const tieneProcsSrv = Array.isArray(srvData.procedimientos) && srvData.procedimientos.length > 0;
+              const tieneProcsLoc = Array.isArray(state.datos.procedimientos) && state.datos.procedimientos.length > 0;
+
+              if (tieneProcsSrv || !tieneProcsLoc) {
+                const strSrv = JSON.stringify(normalizarDatos(srvData));
+                const strLoc = JSON.stringify(state.datos);
+                if (strSrv !== strLoc) {
+                  state.datos = normalizarDatos(srvData);
+                  guardarLocal();
+                  if (state.usuarioActual) refrescarTodo();
+                }
+              } else if (subirPrimero) {
+                await fetch(`${state.servidorUrl}/api/datos`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ data: state.datos })
+                });
+              }
+            }
+
+            if (badge) {
+              badge.textContent = `Conectado (${state.servidorUrl.replace(/^https?:\/\//, '')})`;
+              badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-400/20 text-emerald-200 border border-emerald-300/30';
+            }
+            if (loginBadge) {
+              loginBadge.textContent = `Servidor activo: ${state.servidorUrl}`;
+              loginBadge.className = 'font-bold text-emerald-700';
+            }
+            if (cfgBadge) {
+              cfgBadge.textContent = `Enlace activo: ${state.servidorUrl}`;
+            }
+            return true;
+          }
+        }
+      } catch (e) {
+        // Si falla la red, opera con almacenamiento local
+      }
+
+      if (badge) {
+        badge.textContent = 'Modo local';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-300/20 text-amber-200 border border-amber-300/30';
+      }
+      if (loginBadge) {
+        loginBadge.textContent = 'Modo local activo';
+        loginBadge.className = 'font-bold text-amber-700';
+      }
+      if (cfgBadge) {
+        cfgBadge.textContent = 'Modo local (sin conexión)';
+      }
+      return false;
+    }
+
+      tbody.innerHTML = contratos.map(c => {
+        const comp = Number(c.montoContrato || obtenerMontoProcedimiento(c)) || 0;
+        const pag = (c.pagos || []).reduce((s, x) => s + (Number(x.monto) || 0), 0);
+        return `
+          <tr>
+            <td class="px-3.5 py-3 font-extrabold">${escapeHtml(c.folio || 'PENDIENTE')}</td>
+            <td class="px-3.5 py-3">${escapeHtml(obtenerNombreUnidad(c.unidadId))}</td>
+            <td class="px-3.5 py-3">${escapeHtml(c.objeto)}</td>
+            <td class="px-3.5 py-3 text-right font-bold tabular-nums">${formatoMoneda(comp)}</td>
+            <td class="px-3.5 py-3 text-right font-extrabold text-emerald-700 tabular-nums">${formatoMoneda(pag)}</td>
+            <td class="px-3.5 py-3 text-right">
+              <button type="button" onclick="abrirModalPagosComprometido('${c.id}')" class="px-3 py-1 rounded-lg bg-emerald-700 text-white font-bold">Registrar Pago</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderComprometido() {
+      const tbody = document.getElementById('tbody-comprometido');
+      if (!tbody) return;
+      const contratos = obtenerContratosFirmados();
+      if (!contratos.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Sin recurso comprometido registrado aún.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = contratos.map(c => {
+        const comp = Number(c.montoContrato || obtenerMontoProcedimiento(c)) || 0;
+        const pag = (c.pagos || []).reduce((s, x) => s + (Number(x.monto) || 0), 0);
+        const saldo = Math.max(0, comp - pag);
+        const pct = comp > 0 ? Math.min(100, Math.round((pag / comp) * 100)) : 0;
+        return `
+          <tr>
+            <td class="px-3.5 py-3">
+              <div class="font-extrabold">${escapeHtml(c.folio || 'PENDIENTE')} · ${escapeHtml(c.objeto)}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(obtenerNombreUnidad(c.unidadId))}</div>
+            </td>
+            <td class="px-3.5 py-3 text-right font-bold tabular-nums">${formatoMoneda(comp)}</td>
+            <td class="px-3.5 py-3 text-right font-extrabold text-emerald-700 tabular-nums">${formatoMoneda(pag)}</td>
+            <td class="px-3.5 py-3 text-right font-semibold text-amber-700 tabular-nums">${formatoMoneda(saldo)}</td>
+            <td class="px-3.5 py-3 text-center font-extrabold tabular-nums">${pct}%</td>
+            <td class="px-3.5 py-3 text-right">
+              <button type="button" onclick="abrirModalPagosComprometido('${c.id}')" class="px-3 py-1 rounded-lg bg-slate-900 text-white font-bold">Pagos (${(c.pagos || []).length})</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function abrirModalPagosComprometido(procId) {
+      const proc = state.datos.procedimientos.find(x => x.id === procId);
+      if (!proc) return;
+      document.getElementById('pago-proc-id').value = proc.id;
+      document.getElementById('pago-fecha').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('pago-monto').value = '';
+      document.getElementById('pago-referencia').value = '';
+      document.getElementById('pagos-contrato-info').textContent = `${proc.folio || 'PENDIENTE'} — ${proc.objeto}`;
+      renderDetallePagosModal(proc);
+      document.getElementById('modal-pagos').classList.remove('hidden');
+    }
+
+    function renderDetallePagosModal(proc) {
+      const comp = Number(proc.montoContrato || obtenerMontoProcedimiento(proc)) || 0;
+      const pagos = proc.pagos || [];
+      const pag = pagos.reduce((s, x) => s + (Number(x.monto) || 0), 0);
+      const saldo = Math.max(0, comp - pag);
+
+      document.getElementById('pagos-resumen-barras').innerHTML = `
+        <div><span class="text-[10px] uppercase text-slate-400 block font-bold">Comprometido</span><b class="text-slate-900">${formatoMoneda(comp)}</b></div>
+        <div><span class="text-[10px] uppercase text-slate-400 block font-bold">Ejercido</span><b class="text-emerald-700">${formatoMoneda(pag)}</b></div>
+        <div><span class="text-[10px] uppercase text-slate-400 block font-bold">Saldo</span><b class="text-amber-700">${formatoMoneda(saldo)}</b></div>
+      `;
+
+      const lista = document.getElementById('lista-pagos-registrados');
+      if (!pagos.length) {
+        lista.innerHTML = `<p class="text-slate-400 text-center py-2">Sin pagos registrados.</p>`;
+      } else {
+        lista.innerHTML = pagos.map((x, idx) => `
+          <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+            <div>
+              <span class="font-bold">${x.fecha}</span> · <span class="text-slate-600">${escapeHtml(x.referencia)}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-extrabold text-emerald-700 tabular-nums">${formatoMoneda(x.monto)}</span>
+              <button type="button" onclick="eliminarPagoContrato('${proc.id}', ${idx})" class="text-rose-600 font-bold">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    async function registrarPagoContrato(e) {
+      e.preventDefault();
+      const procId = document.getElementById('pago-proc-id').value;
+      const fecha = document.getElementById('pago-fecha').value;
+      const monto = parseFloat(document.getElementById('pago-monto').value) || 0;
+      const referencia = document.getElementById('pago-referencia').value.trim();
+      if (monto <= 0) return;
+
+      const proc = state.datos.procedimientos.find(x => x.id === procId);
+      if (!proc) return;
+      proc.pagos = proc.pagos || [];
+      proc.pagos.push({ fecha, monto, referencia });
+
+      renderDetallePagosModal(proc);
+      document.getElementById('pago-monto').value = '';
+      document.getElementById('pago-referencia').value = '';
+      await guardarEstado();
+      refrescarTodo();
+      mostrarToast('Pago registrado.');
+    }
+
+    async function eliminarPagoContrato(procId, idx) {
+      const proc = state.datos.procedimientos.find(x => x.id === procId);
+      if (!proc || !proc.pagos) return;
+      proc.pagos.splice(idx, 1);
+      renderDetallePagosModal(proc);
+      await guardarEstado();
+      refrescarTodo();
+    }
+
+    // =========================================================================
+    // SEMÁFOROS SEPARADOS (1. CONTRATACIONES Y 2. RECURSO COMPROMETIDO)
+    // =========================================================================
+    function renderSemaforoSectores() {
+      const uActual = state.usuarioActual;
+      if (!uActual) return;
+      const esSup = esPerfilSupervisor(uActual);
+      const cols = (state.datos.columnasSemaforo || COLUMNAS_SEMAFORO_DEFAULT)
+        .filter(c => c.visible && c.id !== 'comprometido' && c.id !== 'pagado');
+
+      const subLbl = document.getElementById('semaforo-subtitulo-rol');
+      if (subLbl) {
+        subLbl.textContent = esSup
+          ? 'Vista Consolidada por Sector: 1) Semáforo de Contrataciones y 2) Semáforo de Recurso Comprometido (separados).'
+          : 'Desempeño individual de tu Unidad Administrativa en Contrataciones y Recurso Comprometido.';
+      }
+
+      ['Sector Central', 'Sector Coordinados'].forEach(sector => {
+        const suf = sector === 'Sector Central' ? 'central' : 'coordinados';
+        const wrapCont = document.getElementById('wrap-sem-cont-' + suf);
+        const wrapComp = document.getElementById('wrap-sem-comp-' + suf);
+
+        const unidadesSec = esSup
+          ? state.datos.unidades.filter(u => u.sector === sector)
+          : state.datos.unidades.filter(u => u.id === uActual.unidadId && u.sector === sector);
+
+        if (wrapCont) wrapCont.style.display = unidadesSec.length ? 'block' : 'none';
+        if (wrapComp) wrapComp.style.display = unidadesSec.length ? 'block' : 'none';
+        if (!unidadesSec.length) return;
+
+        // 1) SEMÁFORO DE CONTRATACIONES
+        const thead = document.getElementById('thead-semaforo-' + suf);
+        const tbody = document.getElementById('tbody-semaforo-' + suf);
+        const tfoot = document.getElementById('tfoot-semaforo-' + suf);
+        if (thead && tbody && tfoot) {
+          thead.innerHTML = `<tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-500">
+            <th class="px-3 py-2.5">Unidad Administrativa</th>
+            ${cols.map(c => `<th class="px-3 py-2.5 text-right">${escapeHtml(c.label)}</th>`).join('')}
+            <th class="px-3 py-2.5 text-center">Estatus</th>
+          </tr>`;
+
+          const totales = {};
+          cols.forEach(c => { totales[c.id] = 0; });
+          const proxCorte = obtenerProximoCorte();
+          const metaCorte = proxCorte ? (proxCorte.meta || 0) : 0;
+
+          tbody.innerHTML = unidadesSec.map(uni => {
+            const procsUni = state.datos.procedimientos.filter(p =>
+              String(p.ejercicio || state.ejercicioActivo) === String(state.ejercicioActivo) &&
+              !p.esContratoMarco &&
+              (p.unidadId === uni.id || (p.esConsolidado && (p.adhesiones || []).some(a => a.unidadId === uni.id)))
+            );
+
+            const m = { total: procsUni.length, firmados: 0, adjudicados: 0, en_rm: 0, pendientes: 0, monto: 0, avance: 0 };
+            let sumAv = 0;
+
+            procsUni.forEach(p => {
+              const adhId = p.unidadId !== uni.id ? uni.id : null;
+              const av = calcularAvanceProcedimiento(p, adhId);
+              sumAv += av.porcentaje;
+              m.monto += av.montoConsiderado;
+              if (av.firmado) m.firmados++;
+              else if (av.adjudicado) m.adjudicados++;
+              else if (av.enMateriales) m.en_rm++;
+              else m.pendientes++;
+            });
+            m.avance = procsUni.length ? Math.round(sumAv / procsUni.length) : 0;
+
+            cols.forEach(c => {
+              if (c.sumar) totales[c.id] += Number(m[c.id]) || 0;
+            });
+
+            let badgeSem = '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">En tiempo</span>';
+            if (proxCorte && m.avance + 15 < metaCorte) {
+              badgeSem = '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800">Atrasado</span>';
+            } else if (proxCorte && m.avance < metaCorte) {
+              badgeSem = '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">En seguimiento</span>';
+            }
+
+            return `<tr class="border-b border-slate-100 text-xs hover:bg-slate-50">
+              <td class="px-3 py-2.5 font-bold text-slate-800">${escapeHtml(uni.nombre)}</td>
+              ${cols.map(c => {
+                const val = m[c.id];
+                const fmt = c.id === 'monto' ? formatoMoneda(val) : (c.id === 'avance' ? `${val}%` : val);
+                return `<td class="px-3 py-2.5 text-right font-semibold tabular-nums">${fmt}</td>`;
+              }).join('')}
+              <td class="px-3 py-2.5 text-center">${badgeSem}</td>
+            </tr>`;
+          }).join('');
+
+          tfoot.innerHTML = esSup ? `<tr class="bg-slate-100 font-extrabold text-xs text-slate-900 border-t-2 border-slate-300">
+            <td class="px-3 py-2.5">TOTAL ${sector.toUpperCase()}</td>
+            ${cols.map(c => {
+              if (!c.sumar) return '<td class="px-3 py-2.5 text-right">—</td>';
+              const val = totales[c.id];
+              const fmt = c.id === 'monto' ? formatoMoneda(val) : val;
+              return `<td class="px-3 py-2.5 text-right tabular-nums">${fmt}</td>`;
+            }).join('')}
+            <td class="px-3 py-2.5"></td>
+          </tr>` : '';
+        }
+
+        // 2) SEMÁFORO DE RECURSO COMPROMETIDO Y EJERCIDO
+        const tbodyComp = document.getElementById('tbody-sem-comp-' + suf);
+        const tfootComp = document.getElementById('tfoot-sem-comp-' + suf);
+        if (tbodyComp && tfootComp) {
+          let totFirmados = 0, totComp = 0, totPag = 0;
+
+          tbodyComp.innerHTML = unidadesSec.map(uni => {
+            const procsUni = state.datos.procedimientos.filter(p =>
+              String(p.ejercicio || state.ejercicioActivo) === String(state.ejercicioActivo) &&
+              !p.esContratoMarco &&
+              (p.unidadId === uni.id || (p.esConsolidado && (p.adhesiones || []).some(a => a.unidadId === uni.id)))
+            );
+
+            let firmados = 0, comprometido = 0, pagado = 0;
+            procsUni.forEach(p => {
+              const adhId = p.unidadId !== uni.id ? uni.id : null;
+              const av = calcularAvanceProcedimiento(p, adhId);
+              if (av.firmado) {
+                firmados++;
+                const mc = Number(p.montoContrato || av.montoConsiderado) || 0;
+                const pg = (p.pagos || []).reduce((s, x) => s + (Number(x.monto) || 0), 0);
+                comprometido += mc;
+                pagado += pg;
+              }
+            });
+
+            const saldo = Math.max(0, comprometido - pagado);
+            const pctEj = comprometido > 0 ? Math.min(100, Math.round((pagado / comprometido) * 100)) : 0;
+
+            totFirmados += firmados;
+            totComp += comprometido;
+            totPag += pagado;
+
+            let badgeFin = '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600">Sin contratos</span>';
+            if (comprometido > 0) {
+              if (pctEj >= 75) badgeFin = '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">Óptimo (≥75%)</span>';
+              else if (pctEj >= 35) badgeFin = '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">En ejercicio</span>';
+              else badgeFin = '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800">Bajo ejercicio</span>';
+            }
+
+            return `<tr class="border-b border-slate-100 text-xs hover:bg-slate-50">
+              <td class="px-3 py-2.5 font-bold text-slate-800">${escapeHtml(uni.nombre)}</td>
+              <td class="px-3 py-2.5 text-right font-semibold tabular-nums">${firmados}</td>
+              <td class="px-3 py-2.5 text-right font-bold text-slate-800 tabular-nums">${formatoMoneda(comprometido)}</td>
+              <td class="px-3 py-2.5 text-right font-extrabold text-emerald-700 tabular-nums">${formatoMoneda(pagado)}</td>
+              <td class="px-3 py-2.5 text-right font-semibold text-amber-700 tabular-nums">${formatoMoneda(saldo)}</td>
+              <td class="px-3 py-2.5 text-right font-extrabold tabular-nums">${pctEj}%</td>
+              <td class="px-3 py-2.5 text-center">${badgeFin}</td>
+            </tr>`;
+          }).join('');
+
+          const totSaldo = Math.max(0, totComp - totPag);
+          const totPct = totComp > 0 ? Math.round((totPag / totComp) * 100) : 0;
+
+          tfootComp.innerHTML = esSup ? `<tr class="bg-slate-100 font-extrabold text-xs text-slate-900 border-t-2 border-slate-300">
+            <td class="px-3 py-2.5">TOTAL COMPROMETIDO ${sector.toUpperCase()}</td>
+            <td class="px-3 py-2.5 text-right tabular-nums">${totFirmados}</td>
+            <td class="px-3 py-2.5 text-right tabular-nums">${formatoMoneda(totComp)}</td>
+            <td class="px-3 py-2.5 text-right text-emerald-800 tabular-nums">${formatoMoneda(totPag)}</td>
+            <td class="px-3 py-2.5 text-right text-amber-800 tabular-nums">${formatoMoneda(totSaldo)}</td>
+            <td class="px-3 py-2.5 text-right tabular-nums">${totPct}%</td>
+            <td class="px-3 py-2.5"></td>
+          </tr>` : '';
+        }
+      });
+    }
+
+    function abrirModalColumnasSemaforo() {
+      const cols = state.datos.columnasSemaforo || COLUMNAS_SEMAFORO_DEFAULT;
+      document.getElementById('lista-config-columnas-semaforo').innerHTML = cols.map((c, idx) => `
+        <label class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+          <span class="font-bold">${escapeHtml(c.label)}</span>
+          <input type="checkbox" data-col-idx="${idx}" ${c.visible ? 'checked' : ''} />
+        </label>
+      `).join('');
+      document.getElementById('modal-columnas-semaforo').classList.remove('hidden');
+    }
+
+    async function guardarColumnasSemaforo() {
+      document.querySelectorAll('#lista-config-columnas-semaforo input[type="checkbox"]').forEach(chk => {
+        const idx = Number(chk.dataset.colIdx);
+        if (state.datos.columnasSemaforo[idx]) {
+          state.datos.columnasSemaforo[idx].visible = chk.checked;
+        }
+      });
+      cerrarModal('modal-columnas-semaforo');
+      await guardarEstado();
+      renderSemaforoSectores();
+      mostrarToast('Columnas actualizadas.');
+    }
+
+    // =========================================================================
+    // SIMULADOR CIERRE SICOP E HISTÓRICO
+    // =========================================================================
+    async function actualizarFechaSicop(nuevaFecha) {
+      if (!nuevaFecha) return;
+      state.datos.fechaCierreSicop = nuevaFecha;
+      await guardarEstado();
+      actualizarContadoresHeader();
+      recalcularSimulador();
+    }
+
+    function recalcularSimulador() {
+      const inpFecha = document.getElementById('sim-fecha-limite');
+      if (inpFecha && !inpFecha.value) inpFecha.value = state.datos.fechaCierreSicop || '2026-11-30';
+      const diasHabilesRestantes = calcularDiasHabilesHasta(state.datos.fechaCierreSicop || '2026-11-30');
+
+      const reqTipo = {
+        LPN: parseInt(document.getElementById('sim-dias-lpn')?.value, 10) || 25,
+        ITP: parseInt(document.getElementById('sim-dias-itp')?.value, 10) || 15,
+        AD: parseInt(document.getElementById('sim-dias-ad')?.value, 10) || 8
+      };
+
+      const pendientes = (state.datos.procedimientos || []).filter(p =>
+        String(p.ejercicio || state.ejercicioActivo) === String(state.ejercicioActivo) &&
+        !p.esContratoMarco &&
+        !calcularAvanceProcedimiento(p, null).firmado
+      );
+
+      let enRiesgo = 0, montoRiesgo = 0;
+      const tbody = document.getElementById('tbody-simulador-sicop');
+      if (!tbody) return;
+
+      if (!pendientes.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">No hay procedimientos pendientes de firma en este ejercicio.</td></tr>`;
+      } else {
+        tbody.innerHTML = pendientes.map(p => {
+          const av = calcularAvanceProcedimiento(p, null);
+          const req = reqTipo[p.tipo] || 12;
+          const riesgo = diasHabilesRestantes < req;
+          if (riesgo) {
+            enRiesgo++;
+            montoRiesgo += av.montoConsiderado;
+          }
+          const badge = riesgo
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800">Riesgo de Subejercicio</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">En Margen de Tiempo</span>';
+
+          return `<tr>
+            <td class="px-3.5 py-2.5 font-bold">${escapeHtml(p.folio || 'PENDIENTE')} · ${escapeHtml(p.objeto)}</td>
+            <td class="px-3.5 py-2.5">${escapeHtml(obtenerNombreUnidad(p.unidadId))}</td>
+            <td class="px-3.5 py-2.5 font-bold">${escapeHtml(p.tipo)}</td>
+            <td class="px-3.5 py-2.5 text-right font-bold tabular-nums">${formatoMoneda(av.montoConsiderado)}</td>
+            <td class="px-3.5 py-2.5 text-center font-bold tabular-nums">${req} hábiles</td>
+            <td class="px-3.5 py-2.5 text-center">${badge}</td>
+          </tr>`;
+        }).join('');
+      }
+
+      const resBox = document.getElementById('simulador-resumen-riesgo');
+      if (resBox) {
+        resBox.innerHTML = `
+          <div class="bg-white p-4 rounded-2xl border border-slate-200"><span class="text-[10px] uppercase font-bold text-slate-400">Días Hábiles Restantes</span><p class="text-2xl font-extrabold text-[#691C32] tabular-nums">${diasHabilesRestantes}</p></div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200"><span class="text-[10px] uppercase font-bold text-slate-400">Procedimientos en Riesgo</span><p class="text-2xl font-extrabold text-rose-700 tabular-nums">${enRiesgo}</p></div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200"><span class="text-[10px] uppercase font-bold text-slate-400">Monto Potencial en Riesgo</span><p class="text-2xl font-extrabold text-amber-700 tabular-nums">${formatoMoneda(montoRiesgo)}</p></div>
+        `;
+      }
+    }
+
+    function renderHistoricoYComparativa() {
+      const u = state.usuarioActual;
+      const esSup = esPerfilSupervisor(u);
+      const tbody = document.getElementById('tbody-desempeno-unidades');
+      const sub = document.getElementById('historico-subtitulo');
+      if (!tbody) return;
+
+      if (sub) {
+        sub.textContent = esSup
+          ? 'Comparativa de desempeño procedimental y presupuestal de las 35 unidades.'
+          : 'Desempeño individual de tu Unidad Administrativa.';
+      }
+
+      const unidadesLista = esSup
+        ? state.datos.unidades
+        : state.datos.unidades.filter(x => x.id === u.unidadId);
+
+      tbody.innerHTML = unidadesLista.map(uni => {
+        const procsUni = state.datos.procedimientos.filter(p =>
+          String(p.ejercicio || state.ejercicioActivo) === String(state.ejercicioActivo) &&
+          !p.esContratoMarco &&
+          (p.unidadId === uni.id || (p.esConsolidado && (p.adhesiones || []).some(a => a.unidadId === uni.id)))
+        );
+
+        let sumAv = 0, comp = 0, pag = 0;
+        procsUni.forEach(p => {
+          const adhId = p.unidadId !== uni.id ? uni.id : null;
+          const av = calcularAvanceProcedimiento(p, adhId);
+          sumAv += av.porcentaje;
+          if (av.firmado) {
+            comp += Number(p.montoContrato || av.montoConsiderado) || 0;
+            pag += (p.pagos || []).reduce((s, x) => s + (Number(x.monto) || 0), 0);
+          }
+        });
+
+        const avProc = procsUni.length ? Math.round(sumAv / procsUni.length) : 0;
+        const pctEj = comp > 0 ? Math.min(100, Math.round((pag / comp) * 100)) : 0;
+        const indice = Math.round((avProc * 0.6) + (pctEj * 0.4));
+
+        return `<tr>
+          <td class="px-3.5 py-2.5 font-bold">${escapeHtml(uni.nombre)}</td>
+          <td class="px-3.5 py-2.5">${escapeHtml(uni.sector)}</td>
+          <td class="px-3.5 py-2.5 text-center font-extrabold tabular-nums">${avProc}%</td>
+          <td class="px-3.5 py-2.5 text-center font-extrabold text-emerald-700 tabular-nums">${pctEj}%</td>
+          <td class="px-3.5 py-2.5 text-center"><span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-[#691C32] font-extrabold tabular-nums">${indice} pts</span></td>
+          <td class="px-3.5 py-2.5 text-center text-slate-500">Ejercicio ${escapeHtml(state.ejercicioActivo)}</td>
+        </tr>`;
+      }).join('');
+
+      const contSnaps = document.getElementById('contenedor-snapshots-historicos');
+      if (contSnaps && esSup) {
+        const snaps = state.datos.snapshotsHistoricos || [];
+        contSnaps.innerHTML = snaps.length
+          ? snaps.map(s => `<div class="bg-white px-4 py-2.5 rounded-xl border border-slate-200 text-xs flex justify-between"><b>${escapeHtml(s.titulo)}</b><span>${s.fecha}</span></div>`).join('')
+          : '';
+      } else if (contSnaps) {
+        contSnaps.innerHTML = '';
+      }
+    }
+
+    async function guardarSnapshotHistorico() {
+      state.datos.snapshotsHistoricos.push({
+        id: 'snap_' + Date.now(),
+        titulo: `Corte Histórico Ejercicio ${state.ejercicioActivo}`,
+        fecha: new Date().toLocaleString('es-MX')
+      });
+      await guardarEstado();
+      renderHistoricoYComparativa();
+      mostrarToast('Corte histórico guardado.');
+    }
+
+    // =========================================================================
+    // CONFIGURACIÓN SUPERVISOR (SICOP, POBALINES, HITOS, UNIDADES, USUARIOS)
+    // =========================================================================
+    function abrirEditarFechaSicop() {
+      const inp = document.getElementById('modal-sicop-input');
+      if (inp) inp.value = state.datos.fechaCierreSicop || '2026-11-30';
+      document.getElementById('modal-fecha-sicop').classList.remove('hidden');
+    }
+
+    async function guardarFechaSicopModal() {
+      const val = document.getElementById('modal-sicop-input')?.value;
+      if (!val) return;
+      state.datos.fechaCierreSicop = val;
+      cerrarModal('modal-fecha-sicop');
+      await guardarEstado();
+      refrescarTodo();
+      mostrarToast('Fecha de cierre SICOP actualizada.');
+    }
+
+    function abrirModalUrlSheets() {
+      document.getElementById('modal-sheets-input').value = obtenerServidorUrl();
+      document.getElementById('modal-url-sheets').classList.remove('hidden');
+    }
+
+    async function guardarUrlSheetsDesdeModal() {
+      const url = document.getElementById('modal-sheets-input').value.trim();
+      localStorage.setItem(SERVIDOR_URL_KEY, url);
+      cerrarModal('modal-url-sheets');
+      await sincronizarConServidor(false);
+      mostrarToast('Conexión actualizada.');
+    }
+
+    async function guardarUrlSheetsDesdeConfig() {
+      const url = document.getElementById('cfg-sheets-url').value.trim();
+      localStorage.setItem(SERVIDOR_URL_KEY, url);
+      await sincronizarConServidor(true);
+      mostrarToast('Conexión guardada.');
+    }
+
+    function renderConfigSupervisor() {
+      document.getElementById('cfg-sheets-url').value = obtenerServidorUrl();
+      document.getElementById('cfg-fecha-sicop').value = state.datos.fechaCierreSicop || '2026-11-30';
+      document.getElementById('cfg-max-ad').value = state.datos.pobalines.maxAD;
+      document.getElementById('cfg-max-itp').value = state.datos.pobalines.maxITP;
+
+      // Hitos
+      document.getElementById('lista-config-hitos').innerHTML = (state.datos.hitosConfig || []).map((h, idx) => `
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 text-xs">
+          <span class="font-bold">${escapeHtml(h.nombre)} <span class="text-slate-400">(${h.fase})</span></span>
+          <div class="flex items-center gap-2">
+            <span class="text-slate-500">Peso %:</span>
+            <input type="number" min="1" max="100" data-hito-idx="${idx}" value="${h.peso}" class="cfg-hito-peso w-16 px-2 py-1 rounded-lg border border-slate-300 font-bold text-right" />
+            <button type="button" onclick="eliminarHitoConfig(${idx})" class="text-rose-600 font-bold">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      // Unidades
+      document.getElementById('lista-config-unidades').innerHTML = state.datos.unidades.map(u => `
+        <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+          <div>
+            <div class="font-bold text-slate-800">${escapeHtml(u.nombre)}</div>
+            <div class="text-[11px] text-slate-500">${escapeHtml(u.titular)} · ${escapeHtml(u.sector)}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="abrirModalUnidad('${u.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-bold">Editar</button>
+            <button type="button" onclick="eliminarUnidad('${u.id}')" class="text-rose-600 font-bold">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      // Usuarios
+      document.getElementById('lista-config-usuarios').innerHTML = state.datos.usuarios.map(usr => `
+        <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+          <div>
+            <div class="font-bold text-slate-800">${escapeHtml(usr.nombre)} <span class="text-[#691C32]">(@${escapeHtml(usr.usuario)})</span></div>
+            <div class="text-[11px] text-slate-500">Rol: ${escapeHtml(usr.rol)} · Clave: <b>${escapeHtml(usr.password)}</b></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="abrirModalUsuario('${usr.usuario}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-bold">Editar</button>
+            ${usr.usuario !== 'supervisor' ? `<button type="button" onclick="eliminarUsuario('${usr.usuario}')" class="text-rose-600 font-bold">✕</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function guardarPobalines() {
+      const nuevaSicop = document.getElementById('cfg-fecha-sicop')?.value;
+      if (nuevaSicop) state.datos.fechaCierreSicop = nuevaSicop;
+      state.datos.pobalines.maxAD = parseFloat(document.getElementById('cfg-max-ad').value) || 580000;
+      state.datos.pobalines.maxITP = parseFloat(document.getElementById('cfg-max-itp').value) || 3800000;
+      await guardarEstado();
+      refrescarTodo();
+      mostrarToast('Configuración de Cierre SICOP y POBALINES guardada.');
+    }
+
+    function abrirModalNuevoHito() {
+      document.getElementById('form-nuevo-hito').reset();
+      document.getElementById('modal-nuevo-hito').classList.remove('hidden');
+    }
+
+    async function crearNuevoHito(e) {
+      e.preventDefault();
+      const nombre = document.getElementById('nh-nombre').value.trim();
+      const fase = document.getElementById('nh-fase').value;
+      const peso = parseInt(document.getElementById('nh-peso').value, 10) || 10;
+      state.datos.hitosConfig.push({ id: 'h_' + Date.now(), nombre, fase, peso });
+      cerrarModal('modal-nuevo-hito');
+      await guardarEstado();
+      renderConfigSupervisor();
+      mostrarToast('Hito agregado.');
+    }
+
+    async function guardarConfigHitos() {
+      document.querySelectorAll('.cfg-hito-peso').forEach(inp => {
+        const idx = Number(inp.dataset.hitoIdx);
+        if (state.datos.hitosConfig[idx]) {
+          state.datos.hitosConfig[idx].peso = parseInt(inp.value, 10) || 0;
+        }
+      });
+      await guardarEstado();
+      refrescarTodo();
+      mostrarToast('Ponderaciones de hitos guardadas.');
+    }
+
+    async function eliminarHitoConfig(idx) {
+      state.datos.hitosConfig.splice(idx, 1);
+      await guardarEstado();
+      renderConfigSupervisor();
+    }
+
+    function abrirModalUnidad(uniId = null) {
+      document.getElementById('form-unidad').reset();
+      document.getElementById('uni-id').value = '';
+      document.getElementById('modal-unidad-titulo').textContent = 'Nueva Unidad Administrativa';
+      if (uniId) {
+        const u = state.datos.unidades.find(x => x.id === uniId);
+        if (u) {
+          document.getElementById('modal-unidad-titulo').textContent = 'Editar Unidad Administrativa';
+          document.getElementById('uni-id').value = u.id;
+          document.getElementById('uni-nombre').value = u.nombre;
+          document.getElementById('uni-titular').value = u.titular;
+          document.getElementById('uni-sector').value = u.sector;
+        }
+      }
+      document.getElementById('modal-unidad').classList.remove('hidden');
+    }
+
+    async function guardarUnidad(e) {
+      e.preventDefault();
+      const id = document.getElementById('uni-id').value;
+      const nombre = document.getElementById('uni-nombre').value.trim();
+      const titular = document.getElementById('uni-titular').value.trim();
+      const sector = document.getElementById('uni-sector').value;
+
+      if (id) {
+        const u = state.datos.unidades.find(x => x.id === id);
+        if (u) { u.nombre = nombre; u.titular = titular; u.sector = sector; }
+      } else {
+        state.datos.unidades.push({ id: 'u_' + Date.now(), nombre, titular, sector });
+      }
+      cerrarModal('modal-unidad');
+      await guardarEstado();
+      refrescarTodo();
+      mostrarToast('Unidad guardada.');
+    }
+
+    async function eliminarUnidad(id) {
+      state.datos.unidades = state.datos.unidades.filter(x => x.id !== id);
+      await guardarEstado();
+      refrescarTodo();
+    }
+
+    function abrirModalUsuario(username = null) {
+      document.getElementById('form-usuario').reset();
+      document.getElementById('usr-id-original').value = '';
+      document.getElementById('modal-usuario-titulo').textContent = 'Nuevo Usuario';
+      poblarSelectUnidadesModal('usr-unidad', state.datos.unidades[0]?.id);
+
+      if (username) {
+        const usr = state.datos.usuarios.find(x => x.usuario === username);
+        if (usr) {
+          document.getElementById('modal-usuario-titulo').textContent = 'Editar Usuario';
+          document.getElementById('usr-id-original').value = usr.usuario;
+          document.getElementById('usr-nombre').value = usr.nombre;
+          document.getElementById('usr-username').value = usr.usuario;
+          document.getElementById('usr-password').value = usr.password;
+          document.getElementById('usr-rol').value = usr.rol;
+          if (usr.unidadId) document.getElementById('usr-unidad').value = usr.unidadId;
+        }
+      }
+      toggleCamposUnidadUsuario();
+      document.getElementById('modal-usuario').classList.remove('hidden');
+    }
+
+    function toggleCamposUnidadUsuario() {
+      const rol = document.getElementById('usr-rol')?.value;
+      document.getElementById('bloque-usr-unidad')?.classList.toggle('hidden', rol !== 'UNIDAD');
+    }
+
+    async function guardarUsuario(e) {
+      e.preventDefault();
+      const orig = document.getElementById('usr-id-original').value;
+      const nombre = document.getElementById('usr-nombre').value.trim();
+      const usuario = document.getElementById('usr-username').value.trim();
+      const password = document.getElementById('usr-password').value;
+      const rol = document.getElementById('usr-rol').value;
+      const unidadId = rol === 'UNIDAD' ? document.getElementById('usr-unidad').value : null;
+
+      if (orig) {
+        const idx = state.datos.usuarios.findIndex(x => x.usuario === orig);
+        if (idx !== -1) {
+          state.datos.usuarios[idx] = { nombre, usuario, password, rol, unidadId };
+        }
+      } else {
+        if (state.datos.usuarios.some(x => x.usuario.toLowerCase() === usuario.toLowerCase())) {
+          return mostrarToast('Ese nombre de usuario ya existe.', 'error');
+        }
+        state.datos.usuarios.push({ nombre, usuario, password, rol, unidadId });
+      }
+      cerrarModal('modal-usuario');
+      await guardarEstado();
+      renderConfigSupervisor();
+      mostrarToast('Usuario guardado.');
+    }
+
+    async function eliminarUsuario(username) {
+      state.datos.usuarios = state.datos.usuarios.filter(x => x.usuario !== username);
+      await guardarEstado();
+      renderConfigSupervisor();
+    }
+
+    // =========================================================================
+    // CARGA MASIVA Y EXPORTACIÓN CSV
+    // =========================================================================
+    function abrirModalCargaMasiva() {
+      document.getElementById('csv-masivo-texto').value = '';
+      document.getElementById('modal-carga-masiva').classList.remove('hidden');
+    }
+
+    async function procesarCargaMasiva() {
+      const texto = document.getElementById('csv-masivo-texto').value.trim();
+      if (!texto) return;
+      const u = state.usuarioActual;
+      const unidadDef = esPerfilSupervisor(u) ? (state.datos.unidades[0]?.id || 'u01') : u.unidadId;
+
+      let agregados = 0;
+      texto.split(/\r?\n/).forEach(linea => {
+        const cols = linea.split(',').map(s => s.trim());
+        if (cols.length >= 4) {
+          const folio = cols[0] || 'PENDIENTE';
+          const tipo = ['LPN', 'ITP', 'AD'].includes((cols[1] || '').toUpperCase()) ? cols[1].toUpperCase() : 'AD';
+          const partida = (cols[2] || '3361').replace(/\D/g, '').slice(0, 4) || '3361';
+          const monto = parseFloat(cols[3]) || 0;
+          const objeto = cols.slice(4).join(', ').trim() || `Contratación ${folio}`;
+
+          state.datos.procedimientos.push({
+            id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            ejercicio: String(state.ejercicioActivo),
+            unidadId: unidadDef,
+            tipo,
+            folio,
+            fechaInicio: new Date().toISOString().slice(0, 10),
+            proveedor: '',
+            objeto,
+            partidas: [{ clave: partida, monto }],
+            monto,
+            esConsolidado: false,
+            esContratoMarco: false,
+            adhesiones: [],
+            validaciones: {},
+            pagos: []
+          });
+          agregados++;
+        }
+      });
+
+      cerrarModal('modal-carga-masiva');
+      await guardarEstado();
+      refrescarTodo();
+      mostrarToast(`Se importaron ${agregados} procedimientos.`);
+    }
+
+    function exportarCSV() {
+      const u = state.usuarioActual;
+      const esSup = esPerfilSupervisor(u);
+      const procs = obtenerProcedimientosVisibles(u).filter(p => !p.esContratoMarco);
+
+      const filas = [['Folio', 'Unidad', 'Tipo', 'Partidas', 'Monto', 'Avance %', 'Etapa']];
+      procs.forEach(p => {
+        const adhId = !esSup && p.esConsolidado && p.unidadId !== u.unidadId ? u.unidadId : null;
+        const av = calcularAvanceProcedimiento(p, adhId);
+        const parts = (p.partidas || []).map(x => x.clave).join('|');
+        filas.push([
+          `"${(p.folio || 'PENDIENTE').replace(/"/g, '""')}"`,
+          `"${obtenerNombreUnidad(p.unidadId).replace(/"/g, '""')}"`,
+          p.tipo,
+          `"${parts}"`,
+          av.montoConsiderado,
+          av.porcentaje,
+          `"${av.etapaTexto}"`
+        ]);
+      });
+
+      const csv = filas.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `seguimiento_contrataciones_${state.ejercicioActivo}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function refrescarTodo() {
+      actualizarContadoresHeader();
+      poblarFiltrosUnidades();
+      actualizarKPIs();
+      renderTablaProcedimientos();
+      renderConsolidados();
+      renderChecklistActivo();
+      renderFormalizados();
+      renderComprometido();
+      renderSemaforoSectores();
+      renderHistoricoYComparativa();
+      if (esPerfilSupervisor(state.usuarioActual)) {
+        recalcularSimulador();
+        renderConfigSupervisor();
+      }
+    }
+
+    // =========================================================================
+    // ARRANQUE INICIAL
+    // =========================================================================
+    cargarLocal();
+    sincronizarConServidor(false);
+  </script>
+</body>
+</html>
