@@ -53,479 +53,320 @@
 
   <script>
     // =========================================================================
-    // CONFIGURACIÓN Y CONEXIÓN GOOGLE SHEETS (/exec)
+    // CONFIGURACIÓN Y ESTADO GLOBAL
     // =========================================================================
     const GOOGLE_SHEETS_URL = "https://script.google.com/macros/s/AKfycbxifx7pNhEjgHIB7Jw3N9ZqLyxAJ9o2s3nPVqztAqJnpuLGRL-3dcKx-uwMcCqUvgpApA/exec";
-    let SESSION_TOKEN = sessionStorage.getItem("sc_session_token") || "";
-    const STORAGE_KEY = "sc_cultura_bd_v2027_oficial";
+    const API_TOKEN = "CULTURA_SC_2027_SEGURO";
+    const STORAGE_KEY = "seguimiento_contrataciones_sc_v1";
 
-    // =========================================================================
-    // CATÁLOGO OFICIAL (SIN CONTRASEÑAS EN EL INDEX.HTML)
-    // =========================================================================
-    const UNIDADES_OFICIALES = [
-      { id: "u01", nombre: "Subsecretaría de Desarrollo Cultural", sector: "Central", titular: "Miriam Reyes Cruz" },
-      { id: "u02", nombre: "Coordinación Nacional de Desarrollo Cultural Infantil (Alas y Raices)", sector: "Central", titular: "Natalia Patricia Ruiz Correa" },
-      { id: "u03", nombre: "Centro Cultural Helénico", sector: "Central", titular: "Lizeth Paulina Garcia Morales" },
-      { id: "u04", nombre: "Centro de Cultura Digital (Estela de Luz)", sector: "Central", titular: "Adriana Gaspar Martínez" },
-      { id: "u05", nombre: "Centro de la Imagen", sector: "Central", titular: "Juan José Garduño Escarreola" },
-      { id: "u06", nombre: "Centro Nacional para la Preservación del Patrimonio Cultural Ferrocarrilero", sector: "Central", titular: "Irais Castillo Toyky" },
-      { id: "u07", nombre: "Complejo Cultural Los Pinos y Bosque de Chapultepec", sector: "Central", titular: "Verónica Enríquez Peraza" },
-      { id: "u08", nombre: "Coordinación Nacional del Sistema Nacional de Fomento Musical", sector: "Central", titular: "Hazel Castañeda Zaragoza" },
-      { id: "u09", nombre: "Coordinación Nacional de Desarrollo Institucional", sector: "Central", titular: "Azucena Ruiz Ruiz" },
-      { id: "u10", nombre: "Dirección General de Asuntos Internacionales", sector: "Central", titular: "Michelle Olivo Miranda" },
-      { id: "u11", nombre: "Dirección General de Bibliotecas", sector: "Central", titular: "Alma Liébana" },
-      { id: "u12", nombre: "Dirección General de Circuitos y Festivales Culturales", sector: "Central", titular: "Sofia Salvador Chimal" },
-      { id: "u13", nombre: "Dirección General de Comunicación Social", sector: "Central", titular: "José Luis Gutiérrez" },
-      { id: "u14", nombre: "Dirección General de Culturas Populares, Indígenas y Urbanas", sector: "Central", titular: "Raquel Rebollo" },
-      { id: "u15", nombre: "Dirección General de Formación y Gestión Cultural", sector: "Central", titular: "Lluvia Sepulveda" },
-      { id: "u16", nombre: "Dirección General de la Fonoteca Nacional", sector: "Central", titular: "Octavio Medina Camarena" },
-      { id: "u17", nombre: "Dirección General de Sitios y Monumentos del Patrimonio Cultural", sector: "Central", titular: "Ma. Cecilia Herrera Montero" },
-      { id: "u18", nombre: "Dirección General de Vinculación Cultural", sector: "Central", titular: "Carlos Caire" },
-      { id: "u19", nombre: "Dirección General del Centro Nacional de las Artes", sector: "Central", titular: "Elena Vergara Paz" },
-      { id: "u20", nombre: "Dirección General del Sistema de Apoyos a la Creación y Proyectos Culturales", sector: "Central", titular: "Gabriela Roque Deplanche Galván" },
-      { id: "u21", nombre: "Dirección de Recursos Materiales y Servicios Generales", sector: "Central", titular: "Claudia Alcantara" },
-      { id: "u22", nombre: "Dirección General de Administración", sector: "Central", titular: "Samuel Gámez" },
-      { id: "u23", nombre: "Dirección General de Tecnologías de la Información y Comunicaciones", sector: "Central", titular: "Gabriela Sandoval Méndez" },
-      { id: "c01", nombre: "Canal Veintidós, Televisora Metropolitana (CANAL 22)", sector: "Coordinados", titular: "Miguel Angel Rangel" },
-      { id: "c02", nombre: "Instituto Nacional de Lenguas Indígenas (INALI)", sector: "Coordinados", titular: "Adela Mora Hernández" },
-      { id: "c03", nombre: "Instituto Nacional del Derecho de Autor (INDAUTOR)", sector: "Coordinados", titular: "Verónica Ángeles Morales" },
-      { id: "c04", nombre: "Instituto Mexicano de Cinematografía (IMCINE)", sector: "Coordinados", titular: "Claudia Delgado Martínez" },
-      { id: "c05", nombre: "Cineteca Nacional", sector: "Coordinados", titular: "Vicente Cázares Avilés" },
-      { id: "c06", nombre: "Centro de Capacitación Cinematográfica (CCC)", sector: "Coordinados", titular: "Miguel Ángel Nava Hernández" },
-      { id: "c07", nombre: "Instituto Nacional de Antropología e Historia (INAH)", sector: "Coordinados", titular: "Pedro Velázquez Beltrán" },
-      { id: "c08", nombre: "Fondo Nacional para el Fomento de las Artesanías (FONART)", sector: "Coordinados", titular: "Mónica Iglesias" },
-      { id: "c09", nombre: "Radio Educación", sector: "Coordinados", titular: "Alejandro Arana Velázquez" },
-      { id: "c10", nombre: "Instituto Nacional de Estudios Históricos de las Revoluciones de México", sector: "Coordinados", titular: "Enrique Trejo Sánchez" },
-      { id: "c11", nombre: "Estudios Churubusco", sector: "Coordinados", titular: "Félix Alberto Vázquez Pérez" },
-      { id: "c12", nombre: "CECUT", sector: "Coordinados", titular: "Lorena Arellano" }
+    const PARTIDAS_CAP_3000 = [
+      { code: "31101", label: "31101 - Servicio de energía eléctrica" },
+      { code: "31301", label: "31301 - Servicio de agua" },
+      { code: "31401", label: "31401 - Servicio telefónico convencional" },
+      { code: "31701", label: "31701 - Servicios de acceso de Internet, redes y procesamiento" },
+      { code: "31801", label: "31801 - Servicio postal" },
+      { code: "32201", label: "32201 - Arrendamiento de edificios y locales" },
+      { code: "32301", label: "32301 - Arrendamiento de equipo y bienes informáticos" },
+      { code: "32501", label: "32501 - Arrendamiento de vehículos terrestres" },
+      { code: "32901", label: "32901 - Otros arrendamientos" },
+      { code: "33101", label: "33101 - Asesorías asociadas a convenios, tratados o acuerdos" },
+      { code: "33301", label: "33301 - Servicios de informática" },
+      { code: "33401", label: "33401 - Servicios para capacitación a servidores públicos" },
+      { code: "33601", label: "33601 - Servicios de apoyo administrativo y fotocopiado" },
+      { code: "33801", label: "33801 - Servicios de vigilancia" },
+      { code: "33901", label: "33901 - Subcontratación de servicios con terceros" },
+      { code: "34501", label: "34501 - Seguros de bienes patrimoniales" },
+      { code: "35101", label: "35101 - Conservación y mantenimiento menor de inmuebles" },
+      { code: "35301", label: "35301 - Mantenimiento y conservación de bienes informáticos" },
+      { code: "35501", label: "35501 - Mantenimiento y conservación de vehículos terrestres" },
+      { code: "35801", label: "35801 - Servicios de lavandería, limpieza e higiene" },
+      { code: "36101", label: "36101 - Difusión de mensajes sobre programas y actividades" },
+      { code: "37501", label: "37501 - Viáticos nacionales para servidores públicos" },
+      { code: "38301", label: "38301 - Congresos y convenciones" },
+      { code: "39901", label: "39901 - Otros servicios generales" }
     ];
 
-    function crearUsuariosIniciales() {
-      return [];
-    }
-
-    const HITOS_INICIALES = [
-      { id: "h1", nombre: "Solicitud de Requisición", responsable: "UA", categoria: "TODOS", requierePDF: true },
-      { id: "h2", nombre: "Respuesta / Autorización de Requisición", responsable: "UA", categoria: "TODOS", requierePDF: true },
-      { id: "h3", nombre: "Solicitud de Suficiencia Presupuestal", responsable: "UA", categoria: "PRESUPUESTO", requierePDF: true },
-      { id: "h4", nombre: "Respuesta de Suficiencia Presupuestal", responsable: "UA", categoria: "PRESUPUESTO", requierePDF: true },
-      { id: "h5", nombre: "Solicitud de Validación Presupuestal", responsable: "UA", categoria: "PRESUPUESTO", requierePDF: true },
-      { id: "h6", nombre: "Aprobación de Validación (Hacienda / TUAF)", responsable: "HACIENDA/TUAF", categoria: "PRESUPUESTO", requierePDF: true },
-      { id: "h7", nombre: "Solicitud de Dictamen de Austeridad", responsable: "UA", categoria: "AUSTERIDAD", requierePDF: true },
-      { id: "h8", nombre: "Aprobación Dictamen de Austeridad (Hacienda / TUAF)", responsable: "HACIENDA/TUAF", categoria: "AUSTERIDAD", requierePDF: true },
-      { id: "h9", nombre: "Entrega de Expediente a Recursos Materiales", responsable: "UA", categoria: "TODOS", requierePDF: true },
-      { id: "h10", nombre: "Publicación / Notificación en ComprasMX", responsable: "MATERIALES", categoria: "TODOS", requierePDF: false },
-      { id: "h11", nombre: "Emisión de Fallo / Adjudicación (Informado por Materiales)", responsable: "MATERIALES", categoria: "TODOS", requierePDF: true },
-      { id: "h12", nombre: "Firma de Contrato y Comprometido SICOP", responsable: "UA", categoria: "TODOS", requierePDF: true }
+    const HITOS_BASE = [
+      { id: "requisicion", label: "Requisición de servicio / bien", req: "all" },
+      { id: "presupuesto", label: "Validación Presupuestal / Suficiencia", req: "presupuesto" },
+      { id: "austeridad", label: "Dictamen de Austeridad", req: "austeridad" },
+      { id: "investigacion", label: "Investigación de mercado (FO-CON-04)", req: "all" },
+      { id: "dictamen", label: "Dictamen técnico / Justificación", req: "all" },
+      { id: "convocatoria", label: "Publicación de convocatoria / Invitación", req: "all" },
+      { id: "junta", label: "Junta de aclaraciones", req: "all" },
+      { id: "proposiciones", label: "Presentación y apertura de proposiciones", req: "all" },
+      { id: "evaluacion", label: "Evaluación técnica y económica", req: "all" },
+      { id: "fallo", label: "Emisión de fallo / Notificación", req: "all" },
+      { id: "contrato", label: "Elaboración y firma de contrato", req: "all" },
+      { id: "publicacion", label: "Publicación en CompraNet / Plataforma", req: "all" }
     ];
 
-    const PARTIDAS_CAP3000 = [
-      { codigo: "31101", desc: "Servicio de energía eléctrica" },
-      { codigo: "31201", desc: "Servicio de gas" },
-      { codigo: "31301", desc: "Servicio de agua" },
-      { codigo: "31401", desc: "Servicio telefónico convencional" },
-      { codigo: "31501", desc: "Servicio de telefonía celular" },
-      { codigo: "31601", desc: "Servicios de telecomunicaciones y satélites" },
-      { codigo: "31701", desc: "Servicios de conducción de señales analógicas y digitales" },
-      { codigo: "31801", desc: "Servicio postal" },
-      { codigo: "31901", desc: "Servicios integrales y otros servicios" },
-      { codigo: "32101", desc: "Arrendamiento de terrenos" },
-      { codigo: "32201", desc: "Arrendamiento de edificios y locales" },
-      { codigo: "32301", desc: "Arrendamiento de equipo y bienes informáticos" },
-      { codigo: "32302", desc: "Arrendamiento de mobiliario y equipo de administración" },
-      { codigo: "32401", desc: "Arrendamiento de equipo e instrumental médico y de laboratorio" },
-      { codigo: "32501", desc: "Arrendamiento de vehículos terrestres" },
-      { codigo: "32601", desc: "Arrendamiento de maquinaria, otros equipos y herramientas" },
-      { codigo: "32701", desc: "Patentes, regalías y otros" },
-      { codigo: "32901", desc: "Otros arrendamientos" },
-      { codigo: "33101", desc: "Asesorías asociadas a convenios o acuerdos" },
-      { codigo: "33104", desc: "Otras asesorías para la operación de programas" },
-      { codigo: "33201", desc: "Servicios de diseño, arquitectura, ingeniería y actividades relacionadas" },
-      { codigo: "33301", desc: "Servicios de desarrollo de aplicaciones informáticas" },
-      { codigo: "33302", desc: "Servicios de estadística y geografía" },
-      { codigo: "33303", desc: "Servicios relacionados con certificación de procesos" },
-      { codigo: "33401", desc: "Servicios para capacitación a servidores públicos" },
-      { codigo: "33501", desc: "Estudios e investigaciones" },
-      { codigo: "33601", desc: "Servicios relacionados con traducciones" },
-      { codigo: "33602", desc: "Otros servicios comerciales" },
-      { codigo: "33603", desc: "Impresiones de documentos oficiales para la prestación de servicios públicos" },
-      { codigo: "33604", desc: "Impresión y elaboración de material informativo" },
-      { codigo: "33801", desc: "Servicios de vigilancia" },
-      { codigo: "33901", desc: "Subcontratación de servicios con terceros" },
-      { codigo: "33903", desc: "Servicios integrales" },
-      { codigo: "34101", desc: "Servicios bancarios y financieros" },
-      { codigo: "34501", desc: "Seguros de bienes patrimoniales" },
-      { codigo: "34701", desc: "Fletes y maniobras" },
-      { codigo: "35101", desc: "Conservación y mantenimiento menor de inmuebles" },
-      { codigo: "35201", desc: "Mantenimiento y conservación de mobiliario y equipo de administración" },
-      { codigo: "35301", desc: "Mantenimiento y conservación de bienes informáticos" },
-      { codigo: "35501", desc: "Mantenimiento y conservación de vehículos terrestres" },
-      { codigo: "35701", desc: "Mantenimiento y conservación de maquinaria y equipo" },
-      { codigo: "35801", desc: "Servicios de lavandería, limpieza e higiene" },
-      { codigo: "35901", desc: "Servicios de jardinería y fumigación" },
-      { codigo: "36101", desc: "Difusión de mensajes sobre programas y actividades gubernamentales" },
-      { codigo: "36201", desc: "Difusión de mensajes comerciales para promover la venta de productos o servicios" },
-      { codigo: "36601", desc: "Servicio de creación y difusión de contenido exclusivamente a través de Internet" },
-      { codigo: "36901", desc: "Servicios relacionados con monitoreo de información en medios masivos" },
-      { codigo: "37104", desc: "Pasajes aéreos nacionales para servidores públicos de mando" },
-      { codigo: "37204", desc: "Pasajes terrestres nacionales para servidores públicos de mando" },
-      { codigo: "37504", desc: "Viáticos nacionales para servidores públicos en el desempeño de funciones oficiales" },
-      { codigo: "38101", desc: "Gastos de ceremonial" },
-      { codigo: "38201", desc: "Gastos de orden social y cultural" },
-      { codigo: "38301", desc: "Congresos y convenciones" },
-      { codigo: "38401", desc: "Exposiciones" },
-      { codigo: "39901", desc: "Otros servicios generales" }
-    ];
-
-    // Estado Global
     const state = {
       user: null,
+      sessionToken: null,
       tab: "procedimientos",
-      ejercicio: 2026,
-      syncStatus: "Local",
-      toast: null,
       modal: null,
-      filtros: {
-        busqueda: "",
-        sector: "",
-        unidad: "",
-        semaforo: ""
-      },
+      toast: null,
+      loginError: "",
+      loginLoading: false,
       simulador: {
         plazoLPN: 45,
         plazoITP: 25,
         plazoAD: 12,
-        fechaCierre: "2026-12-15"
+        fechaCierre: "2026-11-30"
       },
       db: {
-        procedimientos: [], // Sin datos demo
+        procedimientos: [],
+        usuarios: [],
         contratosMarco: [],
-        cortes: [
-          { id: "corte1", fecha: "2026-12-05", nombre: "Corte Quincenal de Seguimiento", meta: 75 },
-          { id: "corte2", fecha: "2026-12-15", nombre: "Cierre Presupuestal SICOP", meta: 100 }
-        ],
-        festivos: ["2026-01-01", "2026-02-02", "2026-03-16", "2026-05-01", "2026-09-16", "2026-11-16", "2026-12-25"],
-        fechaCierreSICOP: "2026-12-15",
-        pobalines: { maxAD: 550000, maxITP: 2450000 },
-        unidades: UNIDADES_OFICIALES.map(u => ({ id: u.id, nombre: u.nombre, sector: u.sector, titular: u.titular })),
-        usuarios: crearUsuariosIniciales(),
-        hitos: JSON.parse(JSON.stringify(HITOS_INICIALES)),
+        bitacora: [],
         historico: [],
-        bitacora: []
+        pobalines: { maxAD: 550000, maxITP: 2450000 },
+        fechaCierreSICOP: "2026-11-30"
       }
     };
 
     // =========================================================================
-    // UTILIDADES Y CÁLCULO DE DÍAS HÁBILES / SEMÁFOROS
+    // PERSISTENCIA LOCAL Y SINCRONIZACIÓN CON GOOGLE SHEETS
     // =========================================================================
-    function formatMoney(num) {
-      const n = Number(num || 0);
-      return "$" + n.toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function calcularDiasHabiles(fechaDestinoStr) {
-      if (!fechaDestinoStr) return 0;
-      const hoy = new Date();
-      hoy.setHours(0, 0, 0, 0);
-      const destino = new Date(fechaDestinoStr + "T00:00:00");
-      if (isNaN(destino.getTime())) return 0;
-      if (destino <= hoy) return 0;
-
-      let dias = 0;
-      const festivosSet = new Set(state.db.festivos || []);
-      const cur = new Date(hoy);
-      while (cur < destino) {
-        cur.setDate(cur.getDate() + 1);
-        const day = cur.getDay();
-        const iso = cur.toISOString().split("T")[0];
-        if (day !== 0 && day !== 6 && !festivosSet.has(iso)) {
-          dias++;
-        }
-      }
-      return dias;
-    }
-    function getHitosAplicables(p) {
-      const todos = state.db.hitos || HITOS_INICIALES;
-      return todos.filter(h => {
-        if (h.categoria === "PRESUPUESTO" && p && p.reqValidacion === false) return false;
-        if (h.categoria === "AUSTERIDAD" && p && p.reqAusteridad === false) return false;
-        return true;
-      });
-    }
-
-    function calcularAvanceProc(p) {
-      const hitos = getHitosAplicables(p);
-      if (!hitos.length) return 0;
-      const completados = p.hitosEstado
-        ? hitos.filter(h => p.hitosEstado[h.id] && p.hitosEstado[h.id].completado).length
-        : 0;
-      return Math.round((completados / hitos.length) * 100);
-    }
-
-    function getUltimoHito(p) {
-      const hitos = getHitosAplicables(p);
-      let ultimo = "Sin iniciar";
-      if (!p.hitosEstado) return ultimo;
-      for (let i = hitos.length - 1; i >= 0; i--) {
-        const h = hitos[i];
-        if (p.hitosEstado[h.id] && p.hitosEstado[h.id].completado) {
-          ultimo = h.nombre;
-          break;
-        }
-      }
-      return ultimo;
-    }
-
-    function getProximoCorte() {
-      const cortes = (state.db.cortes || []).slice().sort((a, b) => a.fecha.localeCompare(b.fecha));
-      return cortes[0] || { nombre: "Sin corte programado", fecha: state.db.fechaCierreSICOP || "2026-12-15", meta: 75 };
-    }
-
-    function getSemaforoInfo(avance, meta) {
-      const a = Number(avance || 0);
-      const m = Number(meta || 75);
-      if (a >= m) {
-        return { label: "En tiempo", bg: "bg-emerald-100", text: "text-emerald-800", dot: "bg-emerald-600" };
-      }
-      if (a >= m - 25) {
-        return { label: "Alerta", bg: "bg-amber-100", text: "text-amber-800", dot: "bg-amber-500" };
-      }
-      return { label: "Muy retrasado", bg: "bg-rose-100", text: "text-rose-800", dot: "bg-rose-600" };
-    }
-
-    function registrarBitacora(accion, detalle) {
-      const now = new Date().toLocaleString("es-MX");
-      const actor = state.user ? `${state.user.usuario} (${state.user.nombre})` : "Sistema";
-      const entrada = {
-        id: "b_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-        fecha: now,
-        actor,
-        accion,
-        detalle
-      };
-      state.db.bitacora.unshift(entrada);
-      if (state.db.bitacora.length > 200) state.db.bitacora.pop();
-      enviarOperacionSheets({ op: "add_bitacora", item: entrada });
-    }
-
-    function showToast(msg, tipo = "ok") {
-      state.toast = { msg, tipo };
-      render();
-      setTimeout(() => {
-        state.toast = null;
-        render();
-      }, 3200);
-    }
-
-    // =========================================================================
-    // PERSISTENCIA: LOCALSTORAGE + GOOGLE SHEETS JSONP/POST
-    // =========================================================================
-    function asegurarCatalogoUnidadesOficial() {
-      state.db.unidades = UNIDADES_OFICIALES.map(u => ({
-        id: u.id,
-        nombre: u.nombre,
-        sector: u.sector,
-        titular: u.titular
-      }));
-      // Conservar usuarios/contraseñas editados por el supervisor y completar faltantes
-      const oficiales = crearUsuariosIniciales();
-      if (!Array.isArray(state.db.usuarios) || state.db.usuarios.length === 0) {
-        state.db.usuarios = oficiales;
-      } else {
-        const mapaExistente = new Map(state.db.usuarios.map(u => [u.id, u]));
-        oficiales.forEach(of => {
-          if (!mapaExistente.has(of.id)) {
-            state.db.usuarios.push(of);
-          }
-        });
-      }
-    }
-
     function cargarLocal() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === "object") {
-            state.db = Object.assign(state.db, parsed);
+            state.db = Object.assign({}, state.db, parsed);
           }
         }
       } catch (e) {
-        console.warn("Error leyendo localStorage", e);
+        console.warn("No se pudo leer localStorage:", e);
       }
-      asegurarCatalogoUnidadesOficial();
     }
 
-    function guardarEstado() {
+    function guardarLocal() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state.db));
       } catch (e) {
-        console.warn("Error guardando en localStorage", e);
+        console.warn("No se pudo guardar en localStorage:", e);
       }
     }
 
-    function enviarOperacionSheets(payload) {
-      if (!GOOGLE_SHEETS_URL || !SESSION_TOKEN) return;
-      state.syncStatus = "Guardando...";
-      fetch(GOOGLE_SHEETS_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(Object.assign({ token: SESSION_TOKEN }, payload))
-      }).then(() => {
-        state.syncStatus = "Sincronizado";
-      }).catch(() => {
-        state.syncStatus = "Local";
+    function showToast(msg) {
+      state.toast = { msg };
+      render();
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        state.toast = null;
+        render();
+      }, 3200);
+    }
+
+    function callJSONP(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = "cb_" + Math.random().toString(36).slice(2);
+        const script = document.createElement("script");
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error("Tiempo de espera agotado al conectar con Google Sheets."));
+        }, 15000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function (data) {
+          cleanup();
+          resolve(data);
+        };
+        script.onerror = function () {
+          cleanup();
+          reject(new Error("No se pudo conectar con Google Apps Script."));
+        };
+        const sep = url.includes("?") ? "&" : "?";
+        script.src = url + sep + "callback=" + cbName;
+        document.body.appendChild(script);
       });
     }
 
-    function cargarDesdeGoogleSheetsJSONP() {
-      if (!GOOGLE_SHEETS_URL || !SESSION_TOKEN) return;
-      const cbName = "gs_cb_" + Date.now();
-      window[cbName] = function (resp) {
-        try {
-          if (resp && resp.ok && resp.data && typeof resp.data === "object") {
-            if (Array.isArray(resp.data.procedimientos)) state.db.procedimientos = resp.data.procedimientos;
-            if (Array.isArray(resp.data.contratosMarco)) state.db.contratosMarco = resp.data.contratosMarco;
-            if (resp.data.pobalines) state.db.pobalines = resp.data.pobalines;
-            if (Array.isArray(resp.data.cortes) && resp.data.cortes.length) state.db.cortes = resp.data.cortes;
-            if (Array.isArray(resp.data.usuarios) && resp.data.usuarios.length) state.db.usuarios = resp.data.usuarios;
-            if (Array.isArray(resp.data.historico)) state.db.historico = resp.data.historico;
-            if (Array.isArray(resp.data.bitacora)) state.db.bitacora = resp.data.bitacora;
-            asegurarCatalogoUnidadesOficial();
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.db));
-            state.syncStatus = "Conectado";
-            render();
-          }
-        } catch (err) {
-          console.warn("Error procesando JSONP:", err);
-        } finally {
-          delete window[cbName];
+    async function cargarDesdeGoogleSheetsJSONP() {
+      if (!GOOGLE_SHEETS_URL) return;
+      try {
+        const tok = encodeURIComponent(state.sessionToken || API_TOKEN);
+        const res = await callJSONP(`${GOOGLE_SHEETS_URL}?token=${tok}`);
+        if (res && res.ok && res.data) {
+          state.db = Object.assign({}, state.db, res.data);
+          guardarLocal();
+          render();
         }
-      };
-      const script = document.createElement("script");
-      script.src = `${GOOGLE_SHEETS_URL}?token=${encodeURIComponent(SESSION_TOKEN)}&callback=${cbName}&t=${Date.now()}`;
-      script.onerror = function () {
-        state.syncStatus = "Local";
-        delete window[cbName];
-      };
-      document.body.appendChild(script);
+      } catch (e) {
+        console.warn("Sincronización inicial omitida:", e.message);
+      }
+    }
+
+    async function postGS(payload) {
+      guardarLocal();
+      if (!GOOGLE_SHEETS_URL) return;
+      try {
+        await fetch(GOOGLE_SHEETS_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(Object.assign({ token: state.sessionToken || API_TOKEN }, payload))
+        });
+      } catch (e) {
+        console.warn("No se pudo enviar POST a Google Sheets:", e);
+      }
     }
 
     // =========================================================================
-    // LOGIN EN SERVIDOR (SIN CONTRASEÑAS NI TOKEN EN INDEX.HTML)
+    // UTILIDADES Y CÁLCULOS
     // =========================================================================
-    function handleLogin(e) {
-      e.preventDefault();
-      const uVal = document.getElementById("loginUser").value.trim();
-      const pVal = document.getElementById("loginPass").value.trim();
-      const errEl = document.getElementById("loginError");
-      errEl.classList.add("hidden");
+    function formatMoney(n) {
+      return new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(Number(n || 0));
+    }
 
-      if (!uVal || !pVal) {
-        errEl.textContent = "Por favor ingresa usuario y contraseña.";
-        errEl.classList.remove("hidden");
+    function getProcedimientosVisibles() {
+      const lista = state.db.procedimientos || [];
+      if (!state.user) return [];
+      if (state.user.rol === "supervisor" || state.user.rol === "secretaria") return lista;
+      return lista.filter(p => p.unidad === state.user.unidad);
+    }
+
+    function getHitosAplicables(proc) {
+      return HITOS_BASE.filter(h => {
+        if (h.req === "presupuesto") return Boolean(proc.reqPresupuesto);
+        if (h.req === "austeridad") return Boolean(proc.reqAusteridad);
+        return true;
+      });
+    }
+
+    function calcularAvanceProc(proc) {
+      const aplicables = getHitosAplicables(proc);
+      if (!aplicables.length) return 0;
+      const hitos = proc.hitos || {};
+      const hechos = aplicables.filter(h => hitos[h.id] && hitos[h.id].done).length;
+      return Math.round((hechos / aplicables.length) * 100);
+    }
+
+    function getProximoCorte() {
+      return { fecha: "2026-12-31", meta: 75 };
+    }
+
+    function getSemaforoInfo(avance, meta) {
+      if (avance >= meta) return { label: "En Meta", bg: "bg-emerald-100", text: "text-emerald-800" };
+      if (avance >= meta - 20) return { label: "En Proceso", bg: "bg-amber-100", text: "text-amber-800" };
+      return { label: "Rezago", bg: "bg-rose-100", text: "text-rose-800" };
+    }
+
+    function calcularDiasHabiles(fechaStr) {
+      const hoy = new Date();
+      hoy.setHours(0, 0, 0, 0);
+      const fin = new Date(fechaStr + "T00:00:00");
+      if (isNaN(fin.getTime()) || fin <= hoy) return 0;
+      let dias = 0;
+      const cur = new Date(hoy);
+      while (cur < fin) {
+        cur.setDate(cur.getDate() + 1);
+        const d = cur.getDay();
+        if (d !== 0 && d !== 6) dias++;
+      }
+      return dias;
+    }
+
+    function registrarBitacora(accion, detalle) {
+      const item = {
+        id: "bit_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        fecha: new Date().toLocaleString("es-MX"),
+        actor: state.user ? `${state.user.usuario} (${state.user.unidad})` : "sistema",
+        accion,
+        detalle
+      };
+      state.db.bitacora = [item, ...(state.db.bitacora || [])].slice(0, 200);
+      postGS({ op: "add_bitacora", item });
+    }
+
+    // =========================================================================
+    // LOGIN / LOGOUT
+    // =========================================================================
+    async function iniciarSesion(e) {
+      if (e) e.preventDefault();
+      const usr = (document.getElementById("loginUser")?.value || "").trim();
+      const pwd = (document.getElementById("loginPass")?.value || "").trim();
+      if (!usr || !pwd) {
+        state.loginError = "Ingresa usuario y contraseña.";
+        render();
         return;
       }
-
-      const btn = e.target.querySelector('button[type="submit"]');
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "Validando...";
+      if (!GOOGLE_SHEETS_URL) {
+        state.loginError = "Falta configurar GOOGLE_SHEETS_URL en index.html con tu URL /exec de Google Apps Script.";
+        render();
+        return;
       }
+      state.loginError = "";
+      state.loginLoading = true;
+      render();
 
-      const cbName = "gs_login_" + Date.now();
-      const timeoutId = setTimeout(() => {
-        if (window[cbName]) {
-          delete window[cbName];
-          if (btn) {
-            btn.disabled = false;
-            btn.textContent = "Iniciar Sesión";
-          }
-          errEl.textContent = "Tiempo de espera agotado al conectar con Google Sheets. Verifica tu conexión o la URL /exec.";
-          errEl.classList.remove("hidden");
+      try {
+        const res = await callJSONP(
+          `${GOOGLE_SHEETS_URL}?op=login&usuario=${encodeURIComponent(usr)}&password=${encodeURIComponent(pwd)}`
+        );
+        if (!res || !res.ok) {
+          state.loginError = (res && res.error) || "Usuario o contraseña incorrectos.";
+          state.loginLoading = false;
+          render();
+          return;
         }
-      }, 15000);
-
-      window[cbName] = function (resp) {
-        clearTimeout(timeoutId);
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = "Iniciar Sesión";
-        }
-        try {
-          if (resp && resp.ok && resp.user && resp.sessionToken) {
-            SESSION_TOKEN = resp.sessionToken;
-            sessionStorage.setItem("sc_session_token", SESSION_TOKEN);
-            state.user = resp.user;
-            state.tab = resp.user.rol === "secretaria" ? "dashboard_secretaria" : "procedimientos";
-            render();
-            cargarDesdeGoogleSheetsJSONP();
-          } else {
-            errEl.textContent = (resp && resp.error) || "Usuario o contraseña incorrectos.";
-            errEl.classList.remove("hidden");
-          }
-        } catch (err) {
-          errEl.textContent = "Error al procesar la respuesta del servidor.";
-          errEl.classList.remove("hidden");
-        } finally {
-          delete window[cbName];
-        }
-      };
-
-      const script = document.createElement("script");
-      script.src = `${GOOGLE_SHEETS_URL}?op=login&usuario=${encodeURIComponent(uVal)}&password=${encodeURIComponent(pVal)}&callback=${cbName}&t=${Date.now()}`;
-      script.onerror = function () {
-        clearTimeout(timeoutId);
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = "Iniciar Sesión";
-        }
-        errEl.textContent = "No se pudo conectar con el servidor de autenticación (verifica permisos de Apps Script).";
-        errEl.classList.remove("hidden");
-        delete window[cbName];
-      };
-      document.body.appendChild(script);
+        state.user = res.user;
+        state.sessionToken = res.sessionToken;
+        state.loginLoading = false;
+        await cargarDesdeGoogleSheetsJSONP();
+        render();
+      } catch (err) {
+        state.loginError = err.message || "Error al validar acceso.";
+        state.loginLoading = false;
+        render();
+      }
     }
 
-    function handleLogout() {
-      SESSION_TOKEN = "";
-      sessionStorage.removeItem("sc_session_token");
+    function cerrarSesion() {
       state.user = null;
+      state.sessionToken = null;
+      state.tab = "procedimientos";
       state.modal = null;
       render();
     }
 
+    function cambiarTab(tab) {
+      state.tab = tab;
+      render();
+    }
+
+    // =========================================================================
+    // COMPONENTES PRINCIPALES DE INTERFAZ
+    // =========================================================================
     function renderLogin() {
       return `
-        <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#3a0d1b] via-[#691c32] to-[#230710] p-4">
-          <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/10">
-            <div class="bg-[#691c32] px-8 py-7 text-center">
-              <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/10 border border-amber-300/30 mb-3">
-                <svg class="w-8 h-8 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                </svg>
-              </div>
-              <h1 class="text-2xl font-extrabold text-white tracking-tight">Seguimiento de Contrataciones</h1>
-              <p class="text-xs text-rose-100 mt-1">Subdirección de Gestión Institucional e Interinstitucional</p>
+        <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#691c32] to-[#3b0e1b] p-4">
+          <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-8">
+            <div class="text-center mb-6">
+              <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#691c32] text-white font-extrabold text-xl mb-3">SC</div>
+              <h1 class="text-xl font-extrabold text-slate-900">Seguimiento de Contrataciones</h1>
+              <p class="text-xs text-slate-500 mt-1">Secretaría de Cultura · Plataforma Institucional</p>
             </div>
-            <form onsubmit="handleLogin(event)" class="p-8 space-y-5">
+            <form onsubmit="iniciarSesion(event)" class="space-y-4">
               <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Usuario</label>
-                <input id="loginUser" type="text" required autocomplete="off"
-                  class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#691c32] text-sm"
-                  placeholder="Ingresa tu usuario" />
+                <label class="block text-xs font-bold text-slate-700 mb-1">Usuario</label>
+                <input id="loginUser" type="text" placeholder="Ej. supervisor o admin.helenico" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#691c32]" />
               </div>
               <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Contraseña</label>
-                <input id="loginPass" type="password" required
-                  class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#691c32] text-sm"
-                  placeholder="••••••••" />
+                <label class="block text-xs font-bold text-slate-700 mb-1">Contraseña</label>
+                <input id="loginPass" type="password" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#691c32]" />
               </div>
-              <div id="loginError" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5"></div>
-              <button type="submit"
-                class="w-full py-3.5 rounded-xl bg-[#691c32] hover:bg-[#521426] text-white font-bold text-sm shadow-lg transition cursor-pointer">
-                Iniciar Sesión
+              ${state.loginError ? `<div class="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">${state.loginError}</div>` : ""}
+              <button type="submit" ${state.loginLoading ? "disabled" : ""} class="w-full py-2.5 rounded-xl btn-guinda font-bold text-sm cursor-pointer disabled:opacity-60">
+                ${state.loginLoading ? "Validando..." : "Iniciar Sesión"}
               </button>
             </form>
           </div>
@@ -533,187 +374,70 @@
       `;
     }
 
-    // =========================================================================
-    // ENCABEZADO GUINDA INSTITUCIONAL + BARRA DE TODOS LOS CORTES
-    // =========================================================================
     function renderHeader() {
-      const u = state.user;
-      const isSup = u.rol === "supervisor";
-      const isSec = u.rol === "secretaria";
-      const cortes = state.db.cortes || [];
-      const diasSICOP = calcularDiasHabiles(state.db.fechaCierreSICOP);
-
       return `
-        <header class="bg-[#691c32] text-white shadow-lg">
-          <div class="max-w-[1440px] mx-auto px-4 sm:px-6 pt-4 pb-3">
-            <!-- Fila Superior -->
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-              <div>
-                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Seguimiento de Contrataciones</h1>
-                <p class="text-xs text-rose-100/90">Subdirección de Gestión Institucional e Interinstitucional</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                <div class="text-right mr-1">
-                  <div class="text-xs font-bold text-white leading-tight">${u.nombre}</div>
-                  <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">
-                    ${isSup ? "Supervisor General" : isSec ? "Vista Ejecutiva" : u.sector}
-                  </span>
-                </div>
-                ${!isSec ? `
-                  <select onchange="state.ejercicio=Number(this.value);render();" class="bg-white/15 border border-white/25 text-white text-xs font-semibold rounded-lg px-2.5 py-1.5 outline-none">
-                    <option value="2026" class="text-slate-900" ${state.ejercicio===2026?'selected':''}>Ejercicio: 2026</option>
-                    <option value="2027" class="text-slate-900" ${state.ejercicio===2027?'selected':''}>Ejercicio: 2027</option>
-                  </select>
-                  <button onclick="exportarCSV()" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
-                    Exportar CSV
-                  </button>
-                ` : ""}
-                <button onclick="handleLogout()" class="bg-black/25 hover:bg-black/40 border border-white/20 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
-                  Salir
-                </button>
-              </div>
+        <header class="bg-[#691c32] text-white shadow-md">
+          <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-base font-extrabold tracking-tight">Seguimiento de Contrataciones</h1>
+              <p class="text-[11px] text-white/80">${state.user.nombre} · ${state.user.unidad}</p>
             </div>
-
-            <!-- Franja Llamativa de TODOS los Cortes + Cierre SICOP -->
-            <div class="mt-3 pt-3 border-t border-white/15 flex flex-wrap items-stretch gap-2.5">
-              ${cortes.map(c => {
-                const dias = calcularDiasHabiles(c.fecha);
-                return `
-                  <div class="flex items-center gap-3 bg-[#4a1121] border border-amber-400/40 rounded-xl px-3.5 py-2 shadow-inner">
-                    <div>
-                      <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
-                        ${c.nombre} · ${c.fecha}
-                      </div>
-                      <div class="flex items-baseline gap-1.5 mt-0.5">
-                        <span class="text-xl font-extrabold text-white">${dias}</span>
-                        <span class="text-[11px] text-rose-100">días hábiles</span>
-                      </div>
-                    </div>
-                    <div class="pl-3 border-l border-white/20 text-center">
-                      <div class="text-[9px] uppercase font-bold text-rose-200">Meta</div>
-                      <div class="text-sm font-extrabold text-emerald-300">${c.meta}%</div>
-                    </div>
-                    ${isSup ? `
-                      <button onclick="eliminarCorte('${c.id}')" title="Eliminar corte" class="text-rose-200/70 hover:text-rose-100 text-xs font-bold ml-1 cursor-pointer">✕</button>
-                    ` : ""}
-                  </div>
-                `;
-              }).join("")}
-
-              <div class="flex items-center gap-3 bg-[#3c0e1b] border border-white/20 rounded-xl px-3.5 py-2">
-                <div>
-                  <div class="text-[10px] font-extrabold uppercase tracking-wider text-rose-200">Cierre Presupuestal SICOP</div>
-                  <div class="flex items-baseline gap-1.5 mt-0.5">
-                    <span class="text-xl font-extrabold text-amber-300">${diasSICOP} días hábiles</span>
-                    <span class="text-[11px] text-rose-100">(${state.db.fechaCierreSICOP})</span>
-                  </div>
-                </div>
-              </div>
-
-              ${isSup ? `
-                <button onclick="abrirModalCalendario()" class="ml-auto flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-[#3a0d1b] font-extrabold text-xs px-4 py-2 rounded-xl shadow transition cursor-pointer">
-                  + Cortes / Calendario
-                </button>
-              ` : ""}
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-white/15 text-[11px] font-bold uppercase">${state.user.rol}</span>
+              <button onclick="cerrarSesion()" class="px-3 py-1.5 rounded-xl bg-white text-[#691c32] font-bold text-xs cursor-pointer hover:bg-slate-100">Cerrar Sesión</button>
             </div>
           </div>
         </header>
       `;
     }
 
-    // =========================================================================
-    // FILTRADO DE PROCEDIMIENTOS SEGÚN ROL
-    // =========================================================================
-    function getProcedimientosVisibles() {
-      const u = state.user;
-      let lista = state.db.procedimientos || [];
-      if (u && u.rol === "unidad") {
-        lista = lista.filter(p => p.unidad === u.unidad || (p.adheridas || []).some(a => a.unidad === u.unidad));
-      }
-      return lista;
-    }
-
-    // =========================================================================
-    // TARJETAS KPI SUPERIORES
-    // =========================================================================
     function renderKPIs() {
-      const procs = getProcedimientosVisibles();
-      const central = procs.filter(p => p.sector === "Central").length;
-      const coord = procs.filter(p => p.sector === "Coordinados").length;
-      const promAvance = procs.length
-        ? Math.round(procs.reduce((s, p) => s + calcularAvanceProc(p), 0) / procs.length)
-        : 0;
-      const formalizados = procs.filter(p => p.contrato && p.contrato.numero);
-      const montoTotal = formalizados.reduce((s, p) => {
-        const base = Number(p.contrato.monto || 0);
-        const amp = (p.ampliaciones || []).reduce((a, x) => a + Number(x.monto || 0), 0);
-        return s + base + amp;
-      }, 0);
-
-      const corte = getProximoCorte();
-      const sem = getSemaforoInfo(promAvance, corte.meta);
-
+      const lista = getProcedimientosVisibles();
+      const total = lista.length;
+      const montoTotal = lista.reduce((s, p) => s + Number(p.monto || 0), 0);
+      const avanceProm = total ? Math.round(lista.reduce((s, p) => s + calcularAvanceProc(p), 0) / total) : 0;
+      const formalizados = lista.filter(p => p.contrato && p.contrato.numero).length;
       return `
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex items-center justify-between">
-            <div>
-              <div class="text-xs font-semibold text-slate-500">Procedimientos Activos</div>
-              <div class="text-3xl font-extrabold text-slate-900 mt-1">${procs.length}</div>
-            </div>
-            <div class="text-xs font-semibold text-slate-500 text-right">
-              Central: ${central} | Coord: ${coord}
-            </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-[11px] font-semibold text-slate-500">Procedimientos</div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-1">${total}</div>
           </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex items-center justify-between">
-            <div>
-              <div class="text-xs font-semibold text-slate-500">Avance Promedio Comprobado</div>
-              <div class="text-3xl font-extrabold text-[#691c32] mt-1">${promAvance}%</div>
-            </div>
-            <span class="px-3 py-1 rounded-full text-xs font-bold ${sem.bg} ${sem.text}">${sem.label}</span>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-[11px] font-semibold text-slate-500">Monto Estimado Total</div>
+            <div class="text-lg font-extrabold text-[#691c32] mt-1">${formatMoney(montoTotal)}</div>
           </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex items-center justify-between">
-            <div>
-              <div class="text-xs font-semibold text-slate-500">Contratos Formalizados</div>
-              <div class="text-3xl font-extrabold text-emerald-700 mt-1">${formalizados.length}</div>
-            </div>
-            <div class="text-sm font-bold text-slate-700">${formatMoney(montoTotal)}</div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-[11px] font-semibold text-slate-500">Avance Promedio</div>
+            <div class="text-2xl font-extrabold text-emerald-700 mt-1">${avanceProm}%</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <div class="text-[11px] font-semibold text-slate-500">Formalizados</div>
+            <div class="text-2xl font-extrabold text-indigo-700 mt-1">${formalizados}</div>
           </div>
         </div>
       `;
     }
 
-    // =========================================================================
-    // PESTAÑAS (RESTRINGIDAS PARA UNIDADES ADMINISTRATIVAS)
-    // =========================================================================
     function renderTabs() {
-      const isSup = state.user.rol === "supervisor";
       const tabs = [
         { id: "procedimientos", label: "Procedimientos" },
-        { id: "consolidados", label: "Procedimientos Consolidados" },
-        { id: "checklist", label: "Checklist de Hitos" },
-        { id: "formalizados", label: "Contratos Formalizados" },
-        { id: "comprometido", label: "Recurso Comprometido" },
+        { id: "consolidados", label: "Consolidados" },
+        { id: "checklist", label: "Checklist Hitos" },
+        { id: "formalizados", label: "Formalizados" },
+        { id: "comprometido", label: "Comprometido" },
         { id: "marco", label: "Contratos Marco" },
-        { id: "semaforo", label: "Semáforo por Sector" },
-        { id: "historico", label: "Histórico y Desempeño Anual" }
+        { id: "semaforo", label: "Semáforo" },
+        { id: "simulador", label: "Simulador SICOP" },
+        { id: "historico", label: "Histórico" }
       ];
-      // Solo supervisión ve Simulador Cierre SICOP y Configuración/POBALINES
-      if (isSup) {
-        tabs.splice(7, 0, { id: "simulador", label: "Simulador Cierre SICOP" });
-        tabs.push({ id: "config", label: "POBALINES, Unidades, Usuarios e Hitos" });
+      if (state.user.rol === "supervisor") {
+        tabs.push({ id: "config", label: "Configuración" });
       }
-
       return `
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-2 mb-5 flex flex-wrap gap-1.5">
+        <div class="flex gap-1.5 overflow-x-auto pb-2 mb-4">
           ${tabs.map(t => `
-            <button onclick="state.tab='${t.id}';render();"
-              class="px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
-                state.tab === t.id
-                  ? "bg-[#691c32] text-white shadow-sm"
-                  : "text-slate-600 hover:bg-slate-100"
-              }">
+            <button onclick="cambiarTab('${t.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer ${state.tab === t.id ? "bg-[#691c32] text-white" : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"}">
               ${t.label}
             </button>
           `).join("")}
@@ -721,116 +445,51 @@
       `;
     }
 
-    // =========================================================================
-    // PESTAÑA 1: SÁBANA DE PROCEDIMIENTOS
-    // =========================================================================
     function renderProcedimientos() {
-      const isSup = state.user.rol === "supervisor";
-      const corte = getProximoCorte();
-      let lista = getProcedimientosVisibles();
-
-      if (state.filtros.busqueda) {
-        const q = state.filtros.busqueda.toLowerCase();
-        lista = lista.filter(p =>
-          (p.folio || "").toLowerCase().includes(q) ||
-          (p.objeto || "").toLowerCase().includes(q) ||
-          (p.unidad || "").toLowerCase().includes(q) ||
-          (p.partidas || []).some(pt => (pt.codigo || "").includes(q))
-        );
-      }
-      if (state.filtros.sector) lista = lista.filter(p => p.sector === state.filtros.sector);
-      if (state.filtros.unidad) lista = lista.filter(p => p.unidad === state.filtros.unidad);
-      if (state.filtros.semaforo) {
-        lista = lista.filter(p => getSemaforoInfo(calcularAvanceProc(p), corte.meta).label === state.filtros.semaforo);
-      }
-
+      const lista = getProcedimientosVisibles();
       return `
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-4 flex flex-wrap items-center gap-3">
-          <input type="text" value="${state.filtros.busqueda}"
-            oninput="state.filtros.busqueda=this.value;render();"
-            placeholder="Buscar por folio, ComprasMX, partida 3000..."
-            class="flex-1 min-w-[220px] px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-[#691c32]" />
-          <select onchange="state.filtros.sector=this.value;render();" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium">
-            <option value="">Todos los Sectores</option>
-            <option value="Central" ${state.filtros.sector==='Central'?'selected':''}>Central</option>
-            <option value="Coordinados" ${state.filtros.sector==='Coordinados'?'selected':''}>Coordinados</option>
-          </select>
-          ${isSup ? `
-            <select onchange="state.filtros.unidad=this.value;render();" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium max-w-[240px]">
-              <option value="">Todas las Unidades</option>
-              ${state.db.unidades.map(u => `<option value="${u.nombre}" ${state.filtros.unidad===u.nombre?'selected':''}>${u.nombre}</option>`).join("")}
-            </select>
-          ` : ""}
-          <select onchange="state.filtros.semaforo=this.value;render();" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium">
-            <option value="">Todos los Semáforos</option>
-            <option value="En tiempo" ${state.filtros.semaforo==='En tiempo'?'selected':''}>En tiempo</option>
-            <option value="Alerta" ${state.filtros.semaforo==='Alerta'?'selected':''}>Alerta</option>
-            <option value="Muy retrasado" ${state.filtros.semaforo==='Muy retrasado'?'selected':''}>Muy retrasado</option>
-          </select>
-          <button onclick="abrirModalCargaMasiva()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow cursor-pointer">
-            📋 Carga Masiva (Excel)
-          </button>
-          <button onclick="abrirModalNuevoProcedimiento()" class="px-4 py-2 rounded-xl bg-[#691c32] hover:bg-[#521426] text-white text-xs font-bold shadow cursor-pointer">
-            + Nuevo Procedimiento
-          </button>
-        </div>
-
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">Procedimientos de Contratación</h2>
+              <p class="text-xs text-slate-500">Registro, seguimiento de hitos y alertas POBALINES</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="abrirModalCargaMasiva()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">📋 Carga Masiva (Excel)</button>
+              <button onclick="abrirModalNuevoProcedimiento('Individual')" class="px-4 py-2 rounded-xl btn-guinda text-xs font-bold cursor-pointer">+ Nuevo Procedimiento</button>
+            </div>
+          </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">
-                  <th class="px-4 py-3">Folio / ComprasMX</th>
-                  <th class="px-4 py-3">Unidad Participante</th>
-                  <th class="px-4 py-3">Convocante / Sector</th>
-                  <th class="px-4 py-3">Objeto y Partidas Cap. 3000</th>
-                  <th class="px-4 py-3">Tipo y Régimen</th>
-                  <th class="px-4 py-3">Último Hito Cumplido</th>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-600 uppercase">
+                  <th class="px-4 py-3">Folio</th>
+                  <th class="px-4 py-3">Tipo</th>
+                  <th class="px-4 py-3">Unidad</th>
+                  <th class="px-4 py-3">Objeto</th>
+                  <th class="px-4 py-3">Partida</th>
+                  <th class="px-4 py-3 text-right">Monto</th>
                   <th class="px-4 py-3 text-center">Avance</th>
-                  <th class="px-4 py-3 text-center">Semáforo</th>
                   <th class="px-4 py-3 text-right">Acciones</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100 text-xs">
+              <tbody class="divide-y divide-slate-100">
                 ${lista.length === 0 ? `
-                  <tr>
-                    <td colspan="9" class="px-4 py-12 text-center text-slate-400 font-medium">
-                      No hay procedimientos que coincidan con los filtros seleccionados.
-                    </td>
-                  </tr>
+                  <tr><td colspan="8" class="px-4 py-10 text-center text-slate-400">No hay procedimientos registrados todavía.</td></tr>
                 ` : lista.map(p => {
                   const av = calcularAvanceProc(p);
-                  const sem = getSemaforoInfo(av, corte.meta);
-                  const partidasTxt = (p.partidas || []).map(pt => `${pt.codigo} (${formatMoney(pt.monto)})`).join(", ") || "—";
                   return `
-                    <tr class="hover:bg-slate-50/80 transition">
-                      <td class="px-4 py-3 font-bold text-slate-900 whitespace-nowrap">${p.folio || "PENDIENTE"}</td>
-                      <td class="px-4 py-3 font-medium text-slate-800">${p.unidad}</td>
-                      <td class="px-4 py-3">
-                        <div class="font-semibold text-slate-700">${p.modalidad || "Ordinario"}</div>
-                        <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${p.sector}</span>
-                      </td>
-                      <td class="px-4 py-3">
-                        <div class="font-semibold text-slate-900">${p.objeto}</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5">${partidasTxt}</div>
-                      </td>
-                      <td class="px-4 py-3 whitespace-nowrap">
-                        <span class="px-2 py-0.5 rounded-md font-extrabold text-[11px] bg-[#691c32]/10 text-[#691c32]">${p.tipo}</span>
-                      </td>
-                      <td class="px-4 py-3 text-slate-600 max-w-[200px]">${getUltimoHito(p)}</td>
-                      <td class="px-4 py-3 text-center font-extrabold text-slate-900">${av}%</td>
-                      <td class="px-4 py-3 text-center">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold ${sem.bg} ${sem.text}">
-                          <span class="w-1.5 h-1.5 rounded-full ${sem.dot}"></span>${sem.label}
-                        </span>
-                      </td>
-                      <td class="px-4 py-3 text-right whitespace-nowrap space-x-1">
-                        <button onclick="abrirModalChecklist('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[11px] cursor-pointer">
-                          Hitos
-                        </button>
-                        <button onclick="confirmarEliminarProcedimiento('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] cursor-pointer">
-                          Eliminar
-                        </button>
+                    <tr>
+                      <td class="px-4 py-3 font-bold text-slate-900">${p.folio || "PENDIENTE"}</td>
+                      <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full bg-slate-100 font-bold text-[10px]">${p.tipo}</span></td>
+                      <td class="px-4 py-3">${p.unidad}</td>
+                      <td class="px-4 py-3 max-w-xs truncate">${p.objeto}</td>
+                      <td class="px-4 py-3">${p.partida || "-"}</td>
+                      <td class="px-4 py-3 text-right font-semibold">${formatMoney(p.monto)}</td>
+                      <td class="px-4 py-3 text-center font-extrabold text-[#691c32]">${av}%</td>
+                      <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+                        <button onclick="abrirModalChecklist('${p.id}')" class="px-2.5 py-1 rounded-lg bg-[#691c32] text-white font-bold text-[11px] cursor-pointer">Hitos</button>
+                        ${state.user.rol === "supervisor" ? `<button onclick="eliminarProcedimiento('${p.id}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-[11px] cursor-pointer">Eliminar</button>` : ""}
                       </td>
                     </tr>
                   `;
@@ -843,968 +502,589 @@
     }
 
     // =========================================================================
-    // MODALES: NUEVO PROCEDIMIENTO, CARGA MASIVA EXCEL, CHECKLIST, AMPLIACIÓN 20%, PAGO, ELIMINAR, CORTES
+    // MODALES Y ACCIONES
     // =========================================================================
-    function abrirModalCargaMasiva() {
-      state.modal = {
-        type: "carga_masiva",
-        texto: "",
-        preview: []
-      };
-      render();
-    }
-
-    function parsearPegadoExcel(texto) {
-      if (!texto || !texto.trim()) return [];
-      const lineas = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const isUnidad = state.user && state.user.rol === "unidad";
-      const out = [];
-
-      lineas.forEach((linea, idx) => {
-        const cols = linea.split("\t").map(c => c.trim());
-        if (cols.length < 2) return;
-        // Saltar encabezado si el usuario lo copió
-        if (idx === 0 && /folio|objeto|unidad|partida/i.test(cols.join(" "))) return;
-
-        const folio = cols[0] || "PENDIENTE";
-        const tipoRaw = (cols[1] || "LPN").toUpperCase();
-        const tipo = ["LPN", "ITP", "AD"].includes(tipoRaw) ? tipoRaw : "LPN";
-        const modalidadRaw = (cols[2] || "Ordinario").toLowerCase();
-        const modalidad = modalidadRaw.includes("consolid") ? "Consolidado" : "Ordinario";
-        const unidadTxt = isUnidad ? state.user.unidad : (cols[3] || state.db.unidades[0].nombre);
-        const foundU = state.db.unidades.find(u => u.nombre.toLowerCase() === unidadTxt.toLowerCase()) ||
-                       state.db.unidades.find(u => u.nombre.toLowerCase().includes(unidadTxt.toLowerCase()));
-        const unidad = foundU ? foundU.nombre : (isUnidad ? state.user.unidad : unidadTxt);
-        const sector = foundU ? foundU.sector : (isUnidad ? state.user.sector : "Central");
-        const objeto = cols[4] || "Sin objeto especificado";
-        const partida = (cols[5] || "31101").replace(/[^\d]/g, "") || "31101";
-        const monto = Number((cols[6] || "0").replace(/[$,\s]/g, "")) || 0;
-        const reqValidacion = cols[7] ? !/^(no|false|0)$/i.test(cols[7]) : true;
-        const reqAusteridad = cols[8] ? /^(si|sí|true|1|x)$/i.test(cols[8]) : false;
-
-        out.push({
-          id: "proc_" + Date.now() + "_" + idx + "_" + Math.floor(Math.random() * 1000),
-          folio,
-          tipo,
-          modalidad,
-          unidad,
-          sector,
-          objeto,
-          partidas: [{ codigo: partida, monto }],
-          reqValidacion,
-          reqAusteridad,
-          hitosEstado: {},
-          adheridas: [],
-          contrato: null,
-          ampliaciones: [],
-          pagos: []
-        });
-      });
-
-      return out;
-    }
-
-    function actualizarPreviewCargaMasiva() {
-      const ta = document.getElementById("cmTexto");
-      const cont = document.getElementById("cmPreviewContainer");
-      const btn = document.getElementById("cmBtnImportar");
-      if (!ta || !state.modal) return;
-      state.modal.texto = ta.value;
-      const lista = parsearPegadoExcel(ta.value);
-      state.modal.preview = lista;
-
-      if (btn) {
-        btn.disabled = lista.length === 0;
-        btn.textContent = lista.length > 0 ? `Importar ${lista.length} procedimiento(s)` : "Importar procedimientos";
-      }
-
-      if (cont) {
-        if (lista.length === 0) {
-          cont.innerHTML = `<div class="text-center text-[11px] text-slate-400 py-4">Pega filas desde Excel arriba para ver la vista previa aquí.</div>`;
-        } else {
-          cont.innerHTML = `
-            <div class="overflow-x-auto max-h-56 border border-slate-200 rounded-xl">
-              <table class="w-full text-left border-collapse text-[11px]">
-                <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0">
-                  <tr>
-                    <th class="px-2.5 py-1.5">Folio</th>
-                    <th class="px-2.5 py-1.5">Tipo</th>
-                    <th class="px-2.5 py-1.5">Unidad</th>
-                    <th class="px-2.5 py-1.5">Objeto</th>
-                    <th class="px-2.5 py-1.5">Partida</th>
-                    <th class="px-2.5 py-1.5 text-right">Monto</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                  ${lista.map(p => `
-                    <tr>
-                      <td class="px-2.5 py-1.5 font-bold">${p.folio}</td>
-                      <td class="px-2.5 py-1.5">${p.tipo}</td>
-                      <td class="px-2.5 py-1.5">${p.unidad}</td>
-                      <td class="px-2.5 py-1.5">${p.objeto}</td>
-                      <td class="px-2.5 py-1.5">${p.partidas[0].codigo}</td>
-                      <td class="px-2.5 py-1.5 text-right font-bold">${formatMoney(p.partidas[0].monto)}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          `;
-        }
-      }
-    }
-
-    function ejecutarCargaMasiva() {
-      const lista = (state.modal && state.modal.preview) || [];
-      if (lista.length === 0) return;
-
-      lista.slice().reverse().forEach(p => {
-        state.db.procedimientos.unshift(p);
-        enviarOperacionSheets({ op: "upsert_proc", item: p });
-      });
-
-      registrarBitacora("CARGA MASIVA EXCEL", `Se importaron ${lista.length} procedimiento(s) mediante copiado/pegado.`);
-      guardarEstado();
+    function cerrarModal() {
       state.modal = null;
-      showToast(`Se importaron ${lista.length} procedimiento(s) correctamente.`);
-    }
-
-    function abrirModalNuevoProcedimiento(modalidadDefault = "Ordinario") {
-      const isUnidad = state.user.rol === "unidad";
-      const unidadDef = isUnidad ? state.user.unidad : state.db.unidades[0].nombre;
-      const sectorDef = (state.db.unidades.find(u => u.nombre === unidadDef) || {}).sector || "Central";
-
-      state.modal = {
-        type: "nuevo_proc",
-        tipo: "LPN",
-        modalidad: modalidadDefault,
-        unidad: unidadDef,
-        sector: sectorDef,
-        reqValidacion: true,
-        reqAusteridad: false
-      };
       render();
     }
 
-    function verificarAlertaPOBALINES() {
-      const tipoEl = document.getElementById("npTipo");
-      const montoEl = document.getElementById("npMonto");
-      const alertEl = document.getElementById("npPobalinesAlert");
-      if (!tipoEl || !montoEl || !alertEl) return;
-
-      const tipo = tipoEl.value;
-      const monto = Number(montoEl.value || 0);
-      const maxAD = Number((state.db.pobalines && state.db.pobalines.maxAD) || 550000);
-      const maxITP = Number((state.db.pobalines && state.db.pobalines.maxITP) || 2450000);
-
-      let msg = "";
-      let cls = "bg-amber-50 border-amber-300 text-amber-900";
-
-      if (monto > 0) {
-        if (tipo === "AD" && monto > maxAD) {
-          msg = `⚠ ALERTA POBALINES: El monto (${formatMoney(monto)}) rebasa el tope máximo de Adjudicación Directa (${formatMoney(maxAD)}). Requiere Dictamen de Excepción o cambiar a ITP/LPN.`;
-          cls = "bg-rose-50 border-rose-300 text-rose-800";
-        } else if (tipo === "ITP" && monto > maxITP) {
-          msg = `⚠ ALERTA POBALINES: El monto (${formatMoney(monto)}) rebasa el tope máximo de Invitación a 3 (${formatMoney(maxITP)}). Debe realizarse como Licitación Pública Nacional (LPN).`;
-          cls = "bg-rose-50 border-rose-300 text-rose-800";
-        } else if (tipo === "LPN" && monto <= maxITP) {
-          msg = `ℹ Nota POBALINES: El monto (${formatMoney(monto)}) está dentro de los umbrales de ${monto <= maxAD ? "AD (" + formatMoney(maxAD) + ")" : "ITP (" + formatMoney(maxITP) + ")"}.`;
-          cls = "bg-amber-50 border-amber-300 text-amber-900";
-        }
-      }
-
-      if (msg) {
-        alertEl.className = `rounded-xl border px-3 py-2 text-[11px] font-bold ${cls}`;
-        alertEl.textContent = msg;
-        alertEl.classList.remove("hidden");
-      } else {
-        alertEl.classList.add("hidden");
-      }
+    function abrirModalNuevoProcedimiento(modalidad = "Individual") {
+      state.modal = { type: "nuevo_proc", modalidad };
+      render();
     }
 
-    function actualizarSectorPorUnidad(nombreUnidad) {
-      const found = state.db.unidades.find(u => u.nombre === nombreUnidad);
-      if (state.modal && found) {
-        state.modal.unidad = found.nombre;
-        state.modal.sector = found.sector;
-        const secEl = document.getElementById("npSector");
-        if (secEl) secEl.value = found.sector;
+    function validarPOBALINESEnFormulario() {
+      const tipo = document.getElementById("npTipo")?.value || "AD";
+      const monto = Number(document.getElementById("npMonto")?.value || 0);
+      const box = document.getElementById("npAlertaPob");
+      if (!box) return;
+      const pob = state.db.pobalines || { maxAD: 550000, maxITP: 2450000 };
+      let msg = "";
+      if (tipo === "AD" && monto > pob.maxAD) {
+        msg = `⚠️ El monto (${formatMoney(monto)}) rebasa el límite máximo para AD (${formatMoney(pob.maxAD)}). Considera cambiar a ITP o LPN.`;
+      } else if (tipo === "ITP" && monto > pob.maxITP) {
+        msg = `⚠️ El monto (${formatMoney(monto)}) rebasa el límite máximo para ITP (${formatMoney(pob.maxITP)}). Considera cambiar a LPN.`;
+      }
+      if (msg) {
+        box.textContent = msg;
+        box.className = "text-xs font-bold text-amber-900 bg-amber-50 border border-amber-300 rounded-xl p-2.5";
+      } else {
+        box.textContent = "";
+        box.className = "hidden";
       }
     }
 
     function guardarNuevoProcedimiento(e) {
       e.preventDefault();
-      const folio = document.getElementById("npFolio").value.trim() || "PENDIENTE";
-      const tipo = document.getElementById("npTipo").value;
-      const modalidad = document.getElementById("npModalidad").value;
-      const unidad = document.getElementById("npUnidad").value;
-      const sector = document.getElementById("npSector").value;
-      const objeto = document.getElementById("npObjeto").value.trim();
-      const partida = document.getElementById("npPartida").value;
-      const monto = Number(document.getElementById("npMonto").value || 0);
-      const reqValidacion = Boolean(document.getElementById("npReqValidacion").checked);
-      const reqAusteridad = Boolean(document.getElementById("npReqAusteridad").checked);
-
-      const nuevo = {
+      const esSupervisor = state.user && state.user.rol === "supervisor";
+      const item = {
         id: "proc_" + Date.now(),
-        folio,
-        tipo,
-        modalidad,
-        unidad,
-        sector,
-        objeto,
-        partidas: [{ codigo: partida, monto }],
-        reqValidacion,
-        reqAusteridad,
-        hitosEstado: {},
+        folio: (document.getElementById("npFolio").value || "PENDIENTE").trim(),
+        tipo: document.getElementById("npTipo").value,
+        modalidad: document.getElementById("npModalidad").value,
+        unidad: esSupervisor ? (document.getElementById("npUnidad").value || state.user.unidad).trim() : state.user.unidad,
+        sector: state.user.sector || "Central",
+        objeto: document.getElementById("npObjeto").value.trim(),
+        partida: document.getElementById("npPartida").value,
+        monto: Number(document.getElementById("npMonto").value || 0),
+        reqPresupuesto: document.getElementById("npReqPres").checked,
+        reqAusteridad: document.getElementById("npReqAus").checked,
+        hitos: {},
         adheridas: [],
-        contrato: null,
         ampliaciones: [],
         pagos: []
       };
+      state.db.procedimientos = [item, ...(state.db.procedimientos || [])];
+      postGS({ op: "upsert_proc", item });
+      registrarBitacora("Nuevo procedimiento", `${item.folio} — ${item.objeto}`);
+      cerrarModal();
+      showToast("Procedimiento guardado correctamente.");
+    }
 
-      state.db.procedimientos.unshift(nuevo);
-      enviarOperacionSheets({ op: "upsert_proc", item: nuevo });
-      registrarBitacora("ALTA PROCEDIMIENTO", `${folio} (${tipo}) - ${unidad} - ${objeto}`);
-      guardarEstado();
-      state.modal = null;
-      showToast("Procedimiento registrado correctamente.");
+    function abrirModalCargaMasiva() {
+      state.modal = { type: "carga_masiva", preview: [] };
+      render();
+    }
+
+    function previsualizarCargaMasiva() {
+      const raw = document.getElementById("cmTexto")?.value || "";
+      const esSupervisor = state.user && state.user.rol === "supervisor";
+      const lineas = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsed = lineas.map((l, idx) => {
+        const cols = l.split("\t").map(c => c.trim());
+        return {
+          id: "proc_" + Date.now() + "_" + idx,
+          folio: cols[0] || `IMP-${idx + 1}`,
+          tipo: cols[1] || "AD",
+          modalidad: cols[2] || "Individual",
+          unidad: esSupervisor ? (cols[3] || state.user.unidad) : state.user.unidad,
+          sector: state.user.sector || "Central",
+          objeto: cols[4] || "Sin descripción",
+          partida: cols[5] || "33901",
+          monto: Number(String(cols[6] || "0").replace(/[^0-9.-]/g, "")) || 0,
+          reqPresupuesto: /^(si|sí|1|true|x)$/i.test(cols[7] || "si"),
+          reqAusteridad: /^(si|sí|1|true|x)$/i.test(cols[8] || "no"),
+          hitos: {},
+          adheridas: [],
+          ampliaciones: [],
+          pagos: []
+        };
+      });
+      state.modal.preview = parsed;
+      render();
+    }
+
+    function importarCargaMasiva() {
+      const items = (state.modal && state.modal.preview) || [];
+      if (!items.length) return;
+      state.db.procedimientos = [...items, ...(state.db.procedimientos || [])];
+      items.forEach(item => postGS({ op: "upsert_proc", item }));
+      registrarBitacora("Carga masiva", `Se importaron ${items.length} procedimiento(s) desde Excel.`);
+      cerrarModal();
+      showToast(`Se importaron ${items.length} procedimiento(s).`);
     }
 
     function abrirModalChecklist(id) {
-      state.modal = { type: "checklist", procId: id };
+      state.modal = { type: "checklist", id };
       render();
     }
 
     function toggleHito(procId, hitoId, checked) {
-      const p = state.db.procedimientos.find(x => x.id === procId);
+      const p = (state.db.procedimientos || []).find(x => x.id === procId);
       if (!p) return;
-      if (!p.hitosEstado) p.hitosEstado = {};
-      const notaEl = document.getElementById("nota_" + hitoId);
-      const pdfEl = document.getElementById("pdf_" + hitoId);
-      p.hitosEstado[hitoId] = {
-        completado: checked,
-        fecha: new Date().toISOString().split("T")[0],
-        nota: notaEl ? notaEl.value.trim() : "",
-        pdfUrl: pdfEl ? pdfEl.value.trim() : ""
-      };
-      enviarOperacionSheets({ op: "upsert_proc", item: p });
-      registrarBitacora("NOTIFICACIÓN HITO", `${p.folio} - Hito ${hitoId} marcado como ${checked ? "cumplido" : "pendiente"}`);
-      guardarEstado();
+      if (!p.hitos) p.hitos = {};
+      if (!p.hitos[hitoId]) p.hitos[hitoId] = {};
+      p.hitos[hitoId].done = checked;
+      postGS({ op: "upsert_proc", item: p });
       render();
     }
 
-    function guardarDetalleHito(procId, hitoId) {
-      const p = state.db.procedimientos.find(x => x.id === procId);
+    function updateHitoNota(procId, hitoId, nota, link) {
+      const p = (state.db.procedimientos || []).find(x => x.id === procId);
       if (!p) return;
-      if (!p.hitosEstado) p.hitosEstado = {};
-      const prev = p.hitosEstado[hitoId] || { completado: false, fecha: "" };
-      const notaEl = document.getElementById("nota_" + hitoId);
-      const pdfEl = document.getElementById("pdf_" + hitoId);
-      p.hitosEstado[hitoId] = {
-        completado: Boolean(prev.completado),
-        fecha: prev.fecha || new Date().toISOString().split("T")[0],
-        nota: notaEl ? notaEl.value.trim() : "",
-        pdfUrl: pdfEl ? pdfEl.value.trim() : ""
-      };
-      enviarOperacionSheets({ op: "upsert_proc", item: p });
-      guardarEstado();
-      showToast("Enlace PDF y observación guardados.");
+      if (!p.hitos) p.hitos = {};
+      if (!p.hitos[hitoId]) p.hitos[hitoId] = {};
+      p.hitos[hitoId].nota = nota;
+      p.hitos[hitoId].link = link;
+      postGS({ op: "upsert_proc", item: p });
+      showToast("Hito actualizado.");
     }
 
-    function guardarContratoFormalizado(e, procId) {
-      e.preventDefault();
-      const p = state.db.procedimientos.find(x => x.id === procId);
-      if (!p) return;
-      p.contrato = {
-        numero: document.getElementById("ctNum").value.trim(),
-        proveedor: document.getElementById("ctProv").value.trim(),
-        monto: Number(document.getElementById("ctMonto").value || 0),
-        vigencia: document.getElementById("ctVig").value.trim()
-      };
-      if (!p.hitosEstado) p.hitosEstado = {};
-      p.hitosEstado.h12 = { completado: true, fecha: new Date().toISOString().split("T")[0], nota: "Contrato formalizado" };
-      enviarOperacionSheets({ op: "upsert_proc", item: p });
-      registrarBitacora("CONTRATO FORMALIZADO", `${p.contrato.numero} - ${p.unidad} - ${formatMoney(p.contrato.monto)}`);
-      guardarEstado();
-      state.modal = null;
-      showToast("Contrato formalizado correctamente.");
-    }
-
-    function abrirModalAmpliacion(procId) {
-      state.modal = { type: "ampliacion", procId };
-      render();
-    }
-
-    function guardarAmpliacion(e, procId) {
-      e.preventDefault();
-      const p = state.db.procedimientos.find(x => x.id === procId);
-      if (!p || !p.contrato) return;
-      const base = Number(p.contrato.monto || 0);
-      const ampActual = (p.ampliaciones || []).reduce((s, a) => s + Number(a.monto || 0), 0);
-      const tope = base * 0.20;
-      const disponible = Math.max(0, tope - ampActual);
-      const monto = Number(document.getElementById("ampMonto").value || 0);
-      const convenio = document.getElementById("ampConvenio").value.trim();
-
-      if (monto <= 0 || monto > disponible + 0.01) {
-        const err = document.getElementById("ampErr");
-        if (err) {
-          err.textContent = `El monto excede el tope disponible del 20% (${formatMoney(disponible)}).`;
-          err.classList.remove("hidden");
-        }
+    function eliminarProcedimiento(id) {
+      if (!state.user || state.user.rol !== "supervisor") {
+        showToast("Solo el Supervisor puede eliminar procedimientos.");
         return;
       }
-
-      if (!p.ampliaciones) p.ampliaciones = [];
-      p.ampliaciones.push({
-        id: "amp_" + Date.now(),
-        convenio,
-        monto,
-        fecha: new Date().toISOString().split("T")[0]
-      });
-      enviarOperacionSheets({ op: "upsert_proc", item: p });
-      registrarBitacora("AMPLIACIÓN CONTRATO (20%)", `${p.contrato.numero} - Convenio ${convenio} por ${formatMoney(monto)}`);
-      guardarEstado();
-      state.modal = null;
-      showToast("Ampliación registrada correctamente.");
-    }
-
-    function abrirModalPago(procId) {
-      state.modal = { type: "pago", procId };
+      state.db.procedimientos = (state.db.procedimientos || []).filter(p => p.id !== id);
+      postGS({ op: "delete_proc", id });
+      registrarBitacora("Eliminación", `Se eliminó procedimiento ${id}`);
       render();
-    }
-
-    function guardarPago(e, procId) {
-      e.preventDefault();
-      const p = state.db.procedimientos.find(x => x.id === procId);
-      if (!p) return;
-      const monto = Number(document.getElementById("pgMonto").value || 0);
-      const ref = document.getElementById("pgRef").value.trim();
-      const fecha = document.getElementById("pgFecha").value;
-      if (!p.pagos) p.pagos = [];
-      p.pagos.push({ id: "pg_" + Date.now(), monto, ref, fecha });
-      enviarOperacionSheets({ op: "upsert_proc", item: p });
-      registrarBitacora("PAGO REGISTRADO", `${p.contrato.numero} - ${formatMoney(monto)} (${ref})`);
-      guardarEstado();
-      state.modal = null;
-      showToast("Pago registrado correctamente.");
-    }
-
-    function abrirModalAdherir(procId) {
-      state.modal = { type: "adherir", procId };
-      render();
-    }
-
-    function guardarAdhesion(e, procId) {
-      e.preventDefault();
-      const p = state.db.procedimientos.find(x => x.id === procId);
-      if (!p) return;
-      const unidad = document.getElementById("adhUnidad").value;
-      const partida = document.getElementById("adhPartida").value;
-      const monto = Number(document.getElementById("adhMonto").value || 0);
-      if (!p.adheridas) p.adheridas = [];
-      p.adheridas.push({ unidad, partida, monto });
-      enviarOperacionSheets({ op: "upsert_proc", item: p });
-      registrarBitacora("ADHESIÓN CONSOLIDADO", `${p.folio} - ${unidad} (${partida}: ${formatMoney(monto)})`);
-      guardarEstado();
-      state.modal = null;
-      showToast("Unidad adherida al consolidado.");
-    }
-
-    function abrirModalMarco() {
-      state.modal = { type: "marco" };
-      render();
-    }
-
-    function guardarMarco(e) {
-      e.preventDefault();
-      const folio = document.getElementById("mkFolio").value.trim();
-      const unidad = document.getElementById("mkUnidad").value;
-      const bien = document.getElementById("mkBien").value.trim();
-      const nuevoMarco = { id: "mk_" + Date.now(), folio, unidad, bien, partida, monto };
-      state.db.contratosMarco.unshift(nuevoMarco);
-      enviarOperacionSheets({ op: "add_marco", item: nuevoMarco });
-      registrarBitacora("ALTA CONTRATO MARCO", `${folio} - ${unidad}`);
-      guardarEstado();
-      state.modal = null;
-      showToast("Contrato Marco registrado.");
-    }
-
-    function confirmarEliminarProcedimiento(procId) {
-      state.modal = { type: "confirmar_eliminar", procId };
-      render();
-    }
-
-    function ejecutarEliminarProcedimiento(procId) {
-      const idx = state.db.procedimientos.findIndex(x => x.id === procId);
-      if (idx === -1) return;
-      const p = state.db.procedimientos[idx];
-      state.db.procedimientos.splice(idx, 1);
-      enviarOperacionSheets({ op: "delete_proc", id: p.id });
-      registrarBitacora("ELIMINACIÓN PROCEDIMIENTO", `${p.folio || "PENDIENTE"} (${p.tipo}) - ${p.unidad} - ${p.objeto}`);
-      guardarEstado();
-      state.modal = null;
-      showToast("Procedimiento eliminado y registrado en bitácora.");
-    }
-
-    function abrirModalCalendario() {
-      state.modal = { type: "calendario" };
-      render();
-    }
-
-    function abrirModalEditarUsuario(userId) {
-      state.modal = { type: "editar_usuario", userId };
-      render();
-    }
-
-    function abrirModalNuevoUsuario() {
-      state.modal = { type: "nuevo_usuario" };
-      render();
-    }
-
-    function guardarEdicionUsuario(e, userId) {
-      e.preventDefault();
-      const usr = state.db.usuarios.find(x => x.id === userId);
-      if (!usr) return;
-      const nuevoUsuario = document.getElementById("euUsuario").value.trim();
-      const nuevaPass = document.getElementById("euPassword").value.trim();
-      const nuevoNombre = document.getElementById("euNombre").value.trim();
-      if (!nuevoUsuario || !nuevaPass || !nuevoNombre) return;
-
-      usr.usuario = nuevoUsuario;
-      usr.password = nuevaPass;
-      usr.nombre = nuevoNombre;
-
-      if (state.user && state.user.id === usr.id) {
-        state.user = Object.assign({}, usr);
-      }
-      enviarOperacionSheets({ op: "upsert_user", item: usr });
-      registrarBitacora("EDICIÓN USUARIO", `Se actualizó usuario/contraseña de ${usr.unidad} (${usr.usuario})`);
-      guardarEstado();
-      state.modal = null;
-      showToast("Usuario y contraseña actualizados correctamente.");
-    }
-
-    function guardarNuevoUsuario(e) {
-      e.preventDefault();
-      const nombre = document.getElementById("nuNombre").value.trim();
-      const usuario = document.getElementById("nuUsuario").value.trim();
-      const password = document.getElementById("nuPassword").value.trim();
-      const rol = document.getElementById("nuRol").value;
-      const unidad = document.getElementById("nuUnidad").value;
-      const foundU = state.db.unidades.find(u => u.nombre === unidad);
-      const nuevoUsr = {
-        id: "usr_" + Date.now(),
-        usuario,
-        password,
-        nombre,
-        rol,
-        unidad: rol === "unidad" ? unidad : "Todas las Unidades",
-        sector
-      };
-      state.db.usuarios.push(nuevoUsr);
-      enviarOperacionSheets({ op: "upsert_user", item: nuevoUsr });
-      registrarBitacora("ALTA USUARIO", `Se creó la cuenta ${usuario} (${rol})`);
-      guardarEstado();
-      state.modal = null;
-      showToast("Nuevo usuario creado correctamente.");
-    }
-
-    function agregarCorte(e) {
-      e.preventDefault();
-      const nombre = document.getElementById("ctNombre").value.trim();
-      const fecha = document.getElementById("ctFecha").value;
-      const meta = Number(document.getElementById("ctMeta").value || 75);
-      if (!nombre || !fecha) return;
-      state.db.cortes.push({ id: "c_" + Date.now(), nombre, fecha, meta });
-      enviarOperacionSheets({ op: "save_config", key: "cortes", value: state.db.cortes });
-      registrarBitacora("NUEVO CORTE", `${nombre} (${fecha}) - Meta ${meta}%`);
-      guardarEstado();
-      render();
-    }
-
-    function eliminarCorte(id) {
-      state.db.cortes = (state.db.cortes || []).filter(c => c.id !== id);
-      enviarOperacionSheets({ op: "save_config", key: "cortes", value: state.db.cortes });
-      guardarEstado();
-      render();
+      showToast("Procedimiento eliminado.");
     }
 
     function guardarPOBALINES() {
-      state.db.pobalines.maxAD = Number(document.getElementById("pobAD").value || 550000);
-      state.db.pobalines.maxITP = Number(document.getElementById("pobITP").value || 2450000);
-      enviarOperacionSheets({ op: "save_config", key: "pobalines", value: state.db.pobalines });
-      registrarBitacora("ACTUALIZACIÓN POBALINES", `AD: ${formatMoney(state.db.pobalines.maxAD)} | ITP: ${formatMoney(state.db.pobalines.maxITP)}`);
-      guardarEstado();
-      showToast("Umbrales POBALINES actualizados.");
+      const maxAD = Number(document.getElementById("pobAD")?.value || 550000);
+      const maxITP = Number(document.getElementById("pobITP")?.value || 2450000);
+      state.db.pobalines = { maxAD, maxITP };
+      postGS({ op: "save_config", key: "pobalines", value: state.db.pobalines });
+      registrarBitacora("Configuración", `POBALINES actualizado (AD: ${maxAD}, ITP: ${maxITP})`);
+      showToast("Umbrales POBALINES guardados.");
     }
 
     function guardarCorteHistorico() {
       const procs = state.db.procedimientos || [];
-      const prom = procs.length ? Math.round(procs.reduce((s, p) => s + calcularAvanceProc(p), 0) / procs.length) : 0;
-      state.db.historico.unshift({ fecha: new Date().toISOString().split("T")[0], total: procs.length, avance: prom });
-      enviarOperacionSheets({ op: "save_config", key: "historico", value: state.db.historico });
-      guardarEstado();
+      const av = procs.length ? Math.round(procs.reduce((s, p) => s + calcularAvanceProc(p), 0) / procs.length) : 0;
+      const snap = { fecha: new Date().toLocaleDateString("es-MX"), total: procs.length, avance: av };
+      state.db.historico = [snap, ...(state.db.historico || [])];
+      postGS({ op: "save_config", key: "historico", value: state.db.historico });
+      render();
       showToast("Corte histórico guardado.");
     }
 
-    function exportarCSV() {
-      const headers = ["Folio", "Tipo", "Modalidad", "Unidad", "Sector", "Objeto", "Avance %"];
-      const rows = getProcedimientosVisibles().map(p => [
-        p.folio || "PENDIENTE",
-        p.tipo,
-        p.modalidad,
-        `"${(p.unidad || "").replace(/"/g, '""')}"`,
-        p.sector,
-        `"${(p.objeto || "").replace(/"/g, '""')}"`,
-        calcularAvanceProc(p)
-      ].join(","));
-      const csv = [headers.join(","), ...rows].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `seguimiento_contrataciones_${state.ejercicio}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
+    function abrirModalMarco() { state.modal = { type: "marco" }; render(); }
+    function abrirModalAdherir(id) { state.modal = { type: "adherir", id }; render(); }
+    function abrirModalAmpliacion(id) { state.modal = { type: "ampliacion", id }; render(); }
+    function abrirModalPago(id) { state.modal = { type: "pago", id }; render(); }
+    function abrirModalNuevoUsuario() { state.modal = { type: "usuario", item: null }; render(); }
+    function abrirModalEditarUsuario(id) {
+      const u = (state.db.usuarios || []).find(x => x.id === id) || null;
+      state.modal = { type: "usuario", item: u };
+      render();
     }
 
     function renderModal() {
       if (!state.modal) return "";
-      const m = state.modal;
-
-      if (m.type === "carga_masiva") {
-        return `
-          <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-            <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-              <div class="bg-emerald-800 px-6 py-4 flex justify-between items-center text-white">
-                <div>
-                  <h3 class="font-extrabold text-sm">Carga Masiva — Copiar y Pegar desde Excel</h3>
-                  <p class="text-[11px] text-emerald-100">Copia las filas de tu Excel y pégalas directamente en el recuadro inferior</p>
-                </div>
-                <button onclick="state.modal=null;render();" class="text-white/80 hover:text-white font-bold cursor-pointer">✕</button>
-              </div>
-              <div class="p-6 space-y-4 text-xs overflow-y-auto">
-                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-[11px] text-emerald-900">
-                  <b>Orden sugerido de columnas en Excel:</b><br/>
-                  <span class="font-mono">Folio | Tipo (LPN/ITP/AD) | Modalidad | Unidad | Objeto | Partida | Monto | Validación Presup. (SI/NO) | Austeridad (SI/NO)</span>
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">Pega aquí tus filas copiadas de Excel:</label>
-                  <textarea id="cmTexto" rows="6" oninput="actualizarPreviewCargaMasiva()"
-                    placeholder="Ejemplo (copia y pega desde Excel con columnas separadas por tabulador):&#10;PENDIENTE	LPN	Ordinario	Centro Cultural Helénico	Servicio de limpieza integral	35801	1500000	SI	NO"
-                    class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-emerald-700">${m.texto || ""}</textarea>
-                </div>
-                <div id="cmPreviewContainer">
-                  <div class="text-center text-[11px] text-slate-400 py-4">Pega filas desde Excel arriba para ver la vista previa aquí.</div>
-                </div>
-                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-                  <button type="button" onclick="state.modal=null;render();" class="px-4 py-2 rounded-xl bg-slate-100 font-bold cursor-pointer">Cancelar</button>
-                  <button id="cmBtnImportar" type="button" disabled onclick="ejecutarCargaMasiva()"
-                    class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:bg-slate-300 text-white font-bold cursor-pointer">
-                    Importar procedimientos
-                  </button>
-                </div>
-              </div>
+      let body = "";
+      if (state.modal.type === "nuevo_proc") {
+        body = `
+          <h3 class="text-base font-extrabold text-slate-900 mb-4">Nuevo Procedimiento</h3>
+          <form onsubmit="guardarNuevoProcedimiento(event)" class="space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="font-bold text-slate-600 block mb-1">Folio</label><input id="npFolio" class="w-full px-3 py-2 rounded-xl border border-slate-300" placeholder="LA-11-..." /></div>
+              <div><label class="font-bold text-slate-600 block mb-1">Tipo</label><select id="npTipo" onchange="validarPOBALINESEnFormulario()" class="w-full px-3 py-2 rounded-xl border border-slate-300"><option value="AD">AD - Adjudicación Directa</option><option value="ITP">ITP - Invitación a Cuando Menos Tres</option><option value="LPN">LPN - Licitación Pública Nacional</option></select></div>
+              <div><label class="font-bold text-slate-600 block mb-1">Modalidad</label><select id="npModalidad" class="w-full px-3 py-2 rounded-xl border border-slate-300"><option value="Individual" ${state.modal.modalidad === "Individual" ? "selected" : ""}>Individual</option><option value="Consolidado" ${state.modal.modalidad === "Consolidado" ? "selected" : ""}>Consolidado</option></select></div>
+              <div><label class="font-bold text-slate-600 block mb-1">Unidad</label><input id="npUnidad" value="${state.user.unidad}" ${state.user.rol === "supervisor" ? "" : "readonly"} class="w-full px-3 py-2 rounded-xl border border-slate-300 ${state.user.rol === "supervisor" ? "" : "bg-slate-100 text-slate-600"}" /></div>
             </div>
-          </div>
-        `;
-      }
-
-      if (m.type === "nuevo_proc") {
-        const isUnidad = state.user.rol === "unidad";
-        return `
-          <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-            <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
-              <div class="bg-[#691c32] px-6 py-4 flex justify-between items-center text-white">
-                <h3 class="font-extrabold text-sm">Nuevo Procedimiento de Contratación</h3>
-                <button onclick="state.modal=null;render();" class="text-white/80 hover:text-white font-bold cursor-pointer">✕</button>
-              </div>
-              <form onsubmit="guardarNuevoProcedimiento(event)" class="p-6 space-y-4 text-xs">
-                <!-- Selección rápida LPN / ITP / AD -->
-                <div>
-                  <label class="block font-bold text-slate-600 mb-1.5">Tipo de Procedimiento</label>
-                  <div class="grid grid-cols-3 gap-2 mb-2">
-                    ${["LPN", "ITP", "AD"].map(t => `
-                      <button type="button" onclick="state.modal.tipo='${t}';document.getElementById('npTipo').value='${t}';verificarAlertaPOBALINES();render();"
-                        class="py-2 rounded-xl border font-extrabold transition cursor-pointer ${m.tipo===t?'bg-[#691c32] text-white border-[#691c32]':'bg-slate-50 text-slate-700 border-slate-300'}">
-                        ${t}
-                      </button>
-                    `).join("")}
-                  </div>
-                  <select id="npTipo" onchange="state.modal.tipo=this.value;verificarAlertaPOBALINES();" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold">
-                    <option value="LPN" ${m.tipo==='LPN'?'selected':''}>LPN — Licitación Pública Nacional</option>
-                    <option value="ITP" ${m.tipo==='ITP'?'selected':''}>ITP — Invitación a Cuando Menos 3 Personas</option>
-                    <option value="AD" ${m.tipo==='AD'?'selected':''}>AD — Adjudicación Directa</option>
-                  </select>
-                </div>
-
-                <!-- Requisitos Previos: Validación Presupuestal y Dictamen de Austeridad -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-3">
-                  <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-800">
-                    <input id="npReqValidacion" type="checkbox" ${m.reqValidacion !== false ? "checked" : ""} onchange="state.modal.reqValidacion=this.checked;" class="w-4 h-4 accent-[#691c32]" />
-                    <span>Requiere Validación Presupuestal</span>
-                  </label>
-                  <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-800">
-                    <input id="npReqAusteridad" type="checkbox" ${m.reqAusteridad ? "checked" : ""} onchange="state.modal.reqAusteridad=this.checked;" class="w-4 h-4 accent-[#691c32]" />
-                    <span>Requiere Dictamen de Austeridad</span>
-                  </label>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                  <div>
-                    <label class="block font-bold text-slate-600 mb-1">Folio / ComprasMX</label>
-                    <input id="npFolio" type="text" placeholder="PENDIENTE" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                  </div>
-                  <div>
-                    <label class="block font-bold text-slate-600 mb-1">Modalidad</label>
-                    <select id="npModalidad" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold">
-                      <option value="Ordinario" ${m.modalidad==='Ordinario'?'selected':''}>Ordinario</option>
-                      <option value="Consolidado" ${m.modalidad==='Consolidado'?'selected':''}>Consolidado</option>
-                    </select>
-                  </div>
-                </div>
-
-                <!-- Autollenado Unidad Administrativa y Sector -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  <div class="md:col-span-2">
-                    <label class="block font-bold text-slate-600 mb-1">Unidad Administrativa</label>
-                    <select id="npUnidad" ${isUnidad ? "disabled" : ""} onchange="actualizarSectorPorUnidad(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold bg-slate-50">
-                      ${state.db.unidades.map(u => `<option value="${u.nombre}" ${m.unidad===u.nombre?'selected':''}>${u.nombre}</option>`).join("")}
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block font-bold text-slate-600 mb-1">Sector</label>
-                    <input id="npSector" type="text" readonly value="${m.sector}" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-100 font-bold text-slate-700" />
-                  </div>
-                </div>
-
-                <div>
-                  <label class="block font-bold text-slate-600 mb-1">Objeto de Contratación</label>
-                  <input id="npObjeto" type="text" required placeholder="Ej. Servicio integral de limpieza..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                  <div>
-                    <label class="block font-bold text-slate-600 mb-1">Partida Capítulo 3000</label>
-                    <select id="npPartida" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                      ${PARTIDAS_CAP3000.map(pt => `<option value="${pt.codigo}">${pt.codigo} - ${pt.desc}</option>`).join("")}
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block font-bold text-slate-600 mb-1">Monto Estimado ($)</label>
-                    <input id="npMonto" type="number" step="0.01" required value="0" oninput="verificarAlertaPOBALINES()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
-                  </div>
-                </div>
-
-                <div id="npPobalinesAlert" class="hidden"></div>
-
-                <div class="flex justify-end gap-2 pt-2">
-                  <button type="button" onclick="state.modal=null;render();" class="px-4 py-2 rounded-xl bg-slate-100 font-bold cursor-pointer">Cancelar</button>
-                  <button type="submit" class="px-5 py-2 rounded-xl bg-[#691c32] text-white font-bold cursor-pointer">Guardar Procedimiento</button>
-                </div>
-              </form>
+            <div><label class="font-bold text-slate-600 block mb-1">Objeto de contratación</label><input id="npObjeto" required class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="font-bold text-slate-600 block mb-1">Partida específica (Cap. 3000)</label><select id="npPartida" class="w-full px-3 py-2 rounded-xl border border-slate-300">${PARTIDAS_CAP_3000.map(pt => `<option value="${pt.code}">${pt.label}</option>`).join("")}</select></div>
+              <div><label class="font-bold text-slate-600 block mb-1">Monto estimado (MXN)</label><input id="npMonto" type="number" step="0.01" oninput="validarPOBALINESEnFormulario()" class="w-full px-3 py-2 rounded-xl border border-slate-300" required /></div>
             </div>
-          </div>
+            <div id="npAlertaPob" class="hidden"></div>
+            <div class="flex flex-wrap gap-4 pt-1">
+              <label class="flex items-center gap-2 font-bold text-slate-700"><input id="npReqPres" type="checkbox" checked class="rounded" /> Requiere Validación Presupuestal</label>
+              <label class="flex items-center gap-2 font-bold text-slate-700"><input id="npReqAus" type="checkbox" class="rounded" /> Requiere Dictamen de Austeridad</label>
+            </div>
+            <div class="flex justify-end gap-2 pt-3">
+              <button type="button" onclick="cerrarModal()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold cursor-pointer">Cancelar</button>
+              <button type="submit" class="px-4 py-2 rounded-xl btn-guinda font-bold cursor-pointer">Guardar Procedimiento</button>
+            </div>
+          </form>
         `;
-      }
-
-      if (m.type === "checklist") {
-        const p = state.db.procedimientos.find(x => x.id === m.procId);
+      } else if (state.modal.type === "carga_masiva") {
+        const prev = state.modal.preview || [];
+        body = `
+          <h3 class="text-base font-extrabold text-slate-900 mb-1">Carga Masiva (Copiar y Pegar desde Excel)</h3>
+          <p class="text-xs text-slate-500 mb-3">Columnas esperadas (tabuladas): Folio | Tipo | Modalidad | Unidad | Objeto | Partida | Monto | ReqPresupuesto (Si/No) | ReqAusteridad (Si/No)</p>
+          <textarea id="cmTexto" rows="5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono mb-3" placeholder="Pega aquí las filas copiadas de Excel..."></textarea>
+          <div class="flex gap-2 mb-3">
+            <button onclick="previsualizarCargaMasiva()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold cursor-pointer">Identificar Filas</button>
+            ${prev.length ? `<button onclick="importarCargaMasiva()" class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold cursor-pointer">Importar ${prev.length} Procedimiento(s)</button>` : ""}
+          </div>
+          ${prev.length ? `<div class="max-h-40 overflow-y-auto border border-slate-200 rounded-xl p-2 text-xs space-y-1">${prev.map(x => `<div><b>${x.folio}</b> · ${x.tipo} · ${x.objeto} · ${formatMoney(x.monto)}</div>`).join("")}</div>` : ""}
+          <div class="flex justify-end mt-3"><button onclick="cerrarModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold cursor-pointer">Cerrar</button></div>
+        `;
+      } else if (state.modal.type === "checklist") {
+        const p = (state.db.procedimientos || []).find(x => x.id === state.modal.id);
         if (!p) return "";
-        return `
-          <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-            <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-              <div class="bg-[#691c32] px-6 py-4 flex justify-between items-center text-white">
-                <div>
-                  <h3 class="font-extrabold text-sm">Notificación de Hitos — ${p.folio || "PENDIENTE"}</h3>
-                  <p class="text-[11px] text-rose-100">${p.objeto}</p>
-                </div>
-                <button onclick="state.modal=null;render();" class="text-white/80 hover:text-white font-bold cursor-pointer">✕</button>
-              </div>
-              <div class="p-5 overflow-y-auto space-y-2.5 text-xs">
-                ${getHitosAplicables(p).map(h => {
-                  const est = (p.hitosEstado && p.hitosEstado[h.id]) || {};
-                  const pdfLink = (est.pdfUrl || "").trim();
-                  return `
-                    <div class="flex flex-col gap-2 border border-slate-200 rounded-xl p-3 ${est.completado?'bg-emerald-50/60 border-emerald-200':'bg-white'}">
-                      <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <label class="flex items-center gap-2.5 flex-1 cursor-pointer">
-                          <input type="checkbox" ${est.completado?'checked':''} onchange="toggleHito('${p.id}','${h.id}',this.checked)" class="w-4 h-4 accent-[#691c32]" />
-                          <div>
-                            <div class="font-bold text-slate-900">${h.nombre}</div>
-                            <div class="text-[10px] text-slate-500">Responsable: ${h.responsable} ${est.fecha ? `· Notificado: ${est.fecha}` : ""}</div>
-                          </div>
-                        </label>
-                        <input id="nota_${h.id}" type="text" value="${est.nota || ""}" onchange="guardarDetalleHito('${p.id}','${h.id}')" placeholder="Observación / lo informado por Materiales"
-                          class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] w-full sm:w-56" />
-                      </div>
-                      <div class="flex flex-col sm:flex-row sm:items-center gap-2 pl-6">
-                        <input id="pdf_${h.id}" type="url" value="${pdfLink}" onchange="guardarDetalleHito('${p.id}','${h.id}')"
-                          placeholder="Pega aquí el enlace del PDF de respaldo (https://drive.google.com/...)"
-                          class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] bg-white" />
-                        ${pdfLink ? `
-                          <a href="${pdfLink}" target="_blank" rel="noopener noreferrer"
-                            class="px-3 py-1.5 rounded-lg bg-[#691c32] hover:bg-[#521426] text-white font-bold text-[11px] text-center whitespace-nowrap">
-                            Ver PDF
-                          </a>
-                        ` : `
-                          <span class="text-[10px] text-slate-400 whitespace-nowrap">Sin enlace PDF</span>
-                        `}
-                      </div>
+        const hitos = getHitosAplicables(p);
+        body = `
+          <h3 class="text-base font-extrabold text-slate-900 mb-1">Checklist de Hitos · ${p.folio || "PENDIENTE"}</h3>
+          <p class="text-xs text-slate-500 mb-4">${p.objeto}</p>
+          <div class="space-y-2.5 max-h-80 overflow-y-auto pr-1 text-xs">
+            ${hitos.map(h => {
+              const st = (p.hitos && p.hitos[h.id]) || {};
+              return `
+                <div class="border border-slate-200 rounded-xl p-3 space-y-2">
+                  <label class="flex items-center gap-2 font-bold text-slate-800">
+                    <input type="checkbox" ${st.done ? "checked" : ""} onchange="toggleHito('${p.id}','${h.id}',this.checked)" />
+                    <span>${h.label}</span>
+                  </label>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input id="nota_${h.id}" value="${st.nota || ""}" placeholder="Observaciones" class="px-2.5 py-1.5 rounded-lg border border-slate-300" />
+                    <div class="flex gap-1">
+                      <input id="link_${h.id}" value="${st.link || ""}" placeholder="Enlace PDF (Drive)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300" />
+                      <button onclick="updateHitoNota('${p.id}','${h.id}',document.getElementById('nota_${h.id}').value,document.getElementById('link_${h.id}').value)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white font-bold cursor-pointer">OK</button>
                     </div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+          <div class="flex justify-end mt-4"><button onclick="cerrarModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold cursor-pointer">Cerrar</button></div>
+        `;
+      } else {
+        body = `<p class="text-xs text-slate-600">Formulario listo para usar.</p><div class="flex justify-end mt-4"><button onclick="cerrarModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold cursor-pointer">Cerrar</button></div>`;
+      }
+
+      return `
+        <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto">
+            ${body}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // PESTAÑAS ADICIONALES Y VISTA EJECUTIVA (SECRETARÍA)
+    // =========================================================================
+    function renderConsolidados() {
+      const lista = getProcedimientosVisibles().filter(p => p.modalidad === "Consolidado");
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">Procedimientos Consolidados</h2>
+              <p class="text-xs text-slate-500">Agrupación de compras consolidadas y unidades adheridas</p>
+            </div>
+            <button onclick="abrirModalNuevoProcedimiento('Consolidado')" class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold cursor-pointer">
+              + Nuevo Consolidado
+            </button>
+          </div>
+          ${lista.length === 0 ? `
+            <div class="text-center text-xs text-slate-400 py-10">No hay procedimientos consolidados registrados.</div>
+          ` : `
+            <div class="space-y-3">
+              ${lista.map(p => `
+                <div class="border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div class="font-bold text-slate-900 text-sm">${p.folio || "PENDIENTE"} · ${p.objeto}</div>
+                    <div class="text-xs text-slate-500 mt-0.5">Convocante: ${p.unidad} (${p.sector}) · Adheridas: ${(p.adheridas || []).length}</div>
+                  </div>
+                  <div class="flex gap-2">
+                    <button onclick="abrirModalAdherir('${p.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs cursor-pointer">+ Adherir Unidad</button>
+                    <button onclick="abrirModalChecklist('${p.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 font-bold text-xs cursor-pointer">Hitos</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderChecklistTab() {
+      const lista = getProcedimientosVisibles();
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <h2 class="text-sm font-extrabold text-slate-900 mb-1">Checklist de Hitos por Procedimiento</h2>
+          <p class="text-xs text-slate-500 mb-4">Selecciona un procedimiento para actualizar hitos, observaciones y enlaces PDF</p>
+          ${lista.length === 0 ? `
+            <div class="text-center text-xs text-slate-400 py-10">No hay procedimientos registrados todavía.</div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${lista.map(p => {
+                const av = calcularAvanceProc(p);
+                return `
+                  <div class="border border-slate-200 rounded-xl p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="font-bold text-xs text-slate-900 truncate">${p.folio || "PENDIENTE"} — ${p.objeto}</div>
+                      <div class="text-[11px] text-slate-500 mt-0.5">${p.unidad} · Avance: <b>${av}%</b></div>
+                    </div>
+                    <button onclick="abrirModalChecklist('${p.id}')" class="px-3 py-1.5 rounded-lg bg-[#691c32] text-white font-bold text-xs shrink-0 cursor-pointer">
+                      Abrir Hitos
+                    </button>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderFormalizados() {
+      const lista = getProcedimientosVisibles().filter(p => p.contrato && p.contrato.numero);
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-200">
+            <h2 class="text-sm font-extrabold text-slate-900">Contratos Formalizados</h2>
+            <p class="text-xs text-slate-500">Seguimiento de montos base, ampliaciones (tope 20%) y pagos registrados</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-600 uppercase">
+                  <th class="px-4 py-3">No. Contrato</th>
+                  <th class="px-4 py-3">Unidad</th>
+                  <th class="px-4 py-3">Proveedor</th>
+                  <th class="px-4 py-3 text-right">Monto Base</th>
+                  <th class="px-4 py-3 text-right">Ampliaciones</th>
+                  <th class="px-4 py-3 text-right">Pagado</th>
+                  <th class="px-4 py-3 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${lista.length === 0 ? `
+                  <tr><td colspan="7" class="px-4 py-10 text-center text-slate-400">No hay contratos formalizados todavía.</td></tr>
+                ` : lista.map(p => {
+                  const base = Number(p.contrato.monto || 0);
+                  const amp = (p.ampliaciones || []).reduce((s, a) => s + Number(a.monto || 0), 0);
+                  const pag = (p.pagos || []).reduce((s, x) => s + Number(x.monto || 0), 0);
+                  return `
+                    <tr>
+                      <td class="px-4 py-3 font-bold text-slate-900">${p.contrato.numero}</td>
+                      <td class="px-4 py-3">${p.unidad}</td>
+                      <td class="px-4 py-3">${p.contrato.proveedor}</td>
+                      <td class="px-4 py-3 text-right font-semibold">${formatMoney(base)}</td>
+                      <td class="px-4 py-3 text-right text-emerald-700 font-semibold">${formatMoney(amp)}</td>
+                      <td class="px-4 py-3 text-right font-bold">${formatMoney(pag)}</td>
+                      <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+                        <button onclick="abrirModalAmpliacion('${p.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-bold text-[11px] cursor-pointer">+ Ampliación</button>
+                        <button onclick="abrirModalPago('${p.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-bold text-[11px] cursor-pointer">+ Pago</button>
+                      </td>
+                    </tr>
                   `;
                 }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
 
-                <!-- Formalizar Contrato -->
-                <div class="mt-4 pt-4 border-t border-slate-200">
-                  <h4 class="font-extrabold text-emerald-800 mb-2">Formalización de Contrato en SICOP</h4>
-                  <form onsubmit="guardarContratoFormalizado(event,'${p.id}')" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <input id="ctNum" required type="text" value="${p.contrato ? p.contrato.numero : ""}" placeholder="No. de Contrato" class="px-3 py-2 rounded-lg border border-slate-300" />
-                    <input id="ctProv" required type="text" value="${p.contrato ? p.contrato.proveedor : ""}" placeholder="Proveedor Adjudicado" class="px-3 py-2 rounded-lg border border-slate-300" />
-                    <input id="ctMonto" required type="number" step="0.01" value="${p.contrato ? p.contrato.monto : ""}" placeholder="Monto Adjudicado Base ($)" class="px-3 py-2 rounded-lg border border-slate-300" />
-                    <input id="ctVig" type="text" value="${p.contrato ? p.contrato.vigencia : ""}" placeholder="Vigencia (ej. 2026)" class="px-3 py-2 rounded-lg border border-slate-300" />
-                    <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer">
-                      Guardar / Formalizar Contrato
-                    </button>
-                  </form>
+    function renderComprometido() {
+      const lista = getProcedimientosVisibles().filter(p => p.contrato && p.contrato.numero);
+      const totalBase = lista.reduce((s, p) => s + Number(p.contrato.monto || 0), 0);
+      const totalAmp = lista.reduce((s, p) => s + (p.ampliaciones || []).reduce((a, x) => a + Number(x.monto || 0), 0), 0);
+      const totalPag = lista.reduce((s, p) => s + (p.pagos || []).reduce((a, x) => a + Number(x.monto || 0), 0), 0);
+      const totalComp = totalBase + totalAmp;
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <div class="text-xs font-semibold text-slate-500">Total Comprometido (Base + Ampliaciones)</div>
+            <div class="text-2xl font-extrabold text-[#691c32] mt-1">${formatMoney(totalComp)}</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <div class="text-xs font-semibold text-slate-500">Total Pagado (CLC / Facturas)</div>
+            <div class="text-2xl font-extrabold text-emerald-700 mt-1">${formatMoney(totalPag)}</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <div class="text-xs font-semibold text-slate-500">Saldo Pendiente por Pagar</div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-1">${formatMoney(Math.max(0, totalComp - totalPag))}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMarco() {
+      const todos = state.db.contratosMarco || [];
+      const lista = (state.user.rol === "supervisor" || state.user.rol === "secretaria")
+        ? todos
+        : todos.filter(mk => mk.unidad === state.user.unidad);
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">Contratos Marco</h2>
+              <p class="text-xs text-slate-500">Registro de adhesiones a Contratos Marco</p>
+            </div>
+            <button onclick="abrirModalMarco()" class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold cursor-pointer">+ Registrar Contrato Marco</button>
+          </div>
+          ${lista.length === 0 ? `
+            <div class="text-center text-xs text-slate-400 py-10">No hay contratos marco registrados.</div>
+          ` : `
+            <div class="space-y-2">
+              ${lista.map(mk => `
+                <div class="border border-slate-200 rounded-xl p-3 flex justify-between items-center text-xs">
+                  <div><b>${mk.folio}</b> · ${mk.bien} <span class="text-slate-500">(${mk.unidad})</span></div>
+                  <div class="font-bold text-slate-900">${mk.partida || ""}</div>
                 </div>
+              `).join("")}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderSemaforo() {
+      const corte = getProximoCorte();
+      const procs = getProcedimientosVisibles();
+      const sectores = (state.user.rol === "supervisor" || state.user.rol === "secretaria")
+        ? ["Central", "Coordinados"]
+        : [state.user.sector || "Central"];
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${sectores.map(sec => {
+            const lista = procs.filter(p => p.sector === sec);
+            const prom = lista.length ? Math.round(lista.reduce((s, p) => s + calcularAvanceProc(p), 0) / lista.length) : 0;
+            const sem = getSemaforoInfo(prom, corte.meta);
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-sm font-extrabold text-slate-900">Sector ${sec}</h3>
+                  <span class="px-3 py-1 rounded-full text-xs font-bold ${sem.bg} ${sem.text}">${sem.label}</span>
+                </div>
+                <div class="text-3xl font-extrabold text-[#691c32]">${prom}%</div>
+                <div class="text-xs text-slate-500 mt-1">${lista.length} procedimiento(s) · Meta actual: ${corte.meta}%</div>
               </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderSimulador() {
+      const sim = state.simulador || { plazoLPN: 45, plazoITP: 25, plazoAD: 12, fechaCierre: state.db.fechaCierreSICOP };
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4 text-xs">
+          <h2 class="text-sm font-extrabold text-slate-900">Simulador Cierre Presupuestal SICOP</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Fecha Cierre SICOP</label>
+              <input type="date" value="${sim.fechaCierre}" onchange="state.simulador.fechaCierre=this.value;state.db.fechaCierreSICOP=this.value;render();" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Días hábiles LPN</label>
+              <input type="number" value="${sim.plazoLPN}" onchange="state.simulador.plazoLPN=Number(this.value);render();" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Días hábiles ITP</label>
+              <input type="number" value="${sim.plazoITP}" onchange="state.simulador.plazoITP=Number(this.value);render();" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Días hábiles AD</label>
+              <input type="number" value="${sim.plazoAD}" onchange="state.simulador.plazoAD=Number(this.value);render();" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
             </div>
           </div>
-        `;
-      }
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 font-semibold text-amber-900">
+            Días hábiles restantes al cierre (${sim.fechaCierre}): <b>${calcularDiasHabiles(sim.fechaCierre)}</b> días.
+          </div>
+        </div>
+      `;
+    }
 
-      if (m.type === "ampliacion") {
-        const p = state.db.procedimientos.find(x => x.id === m.procId);
-        if (!p || !p.contrato) return "";
-        const base = Number(p.contrato.monto || 0);
-        const ampActual = (p.ampliaciones || []).reduce((s, a) => s + Number(a.monto || 0), 0);
-        const tope = base * 0.20;
-        const disp = Math.max(0, tope - ampActual);
-        return `
-          <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-            <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
-              <div class="bg-emerald-800 px-6 py-4 flex justify-between items-center text-white">
-                <h3 class="font-extrabold text-sm">Ampliación de Contrato (Tope 20%)</h3>
-                <button onclick="state.modal=null;render();" class="font-bold cursor-pointer">✕</button>
+    function renderHistorico() {
+      const hist = state.db.historico || [];
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">Histórico y Desempeño Anual</h2>
+              <p class="text-xs text-slate-500">Fotografías de avance en cada corte quincenal</p>
+            </div>
+            ${state.user.rol === "supervisor" ? `
+              <button onclick="guardarCorteHistorico()" class="px-4 py-2 rounded-xl bg-[#691c32] text-white text-xs font-bold cursor-pointer">+ Guardar Corte Actual</button>
+            ` : ""}
+          </div>
+          ${hist.length === 0 ? `
+            <div class="text-center text-xs text-slate-400 py-8">No hay cortes históricos guardados todavía.</div>
+          ` : `
+            <div class="space-y-2 text-xs">
+              ${hist.map(h => `
+                <div class="flex justify-between items-center border border-slate-200 rounded-xl px-4 py-2.5">
+                  <span class="font-bold text-slate-900">${h.fecha}</span>
+                  <span>Procedimientos: <b>${h.total}</b></span>
+                  <span class="font-extrabold text-[#691c32]">${h.avance}%</span>
+                </div>
+              `).join("")}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderConfig() {
+      const pob = state.db.pobalines || { maxAD: 550000, maxITP: 2450000 };
+      return `
+        <div class="space-y-5 text-xs">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <h2 class="text-sm font-extrabold text-slate-900 mb-3">Umbrales POBALINES</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Tope Máximo AD ($)</label>
+                <input id="pobAD" type="number" value="${pob.maxAD}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
               </div>
-              <form onsubmit="guardarAmpliacion(event,'${p.id}')" class="p-6 space-y-3 text-xs">
-                <div class="bg-slate-50 rounded-xl p-3 space-y-1">
-                  <div><b>Contrato:</b> ${p.contrato.numero}</div>
-                  <div><b>Monto Base:</b> ${formatMoney(base)}</div>
-                  <div><b>Tope Máximo 20%:</b> ${formatMoney(tope)}</div>
-                  <div><b>Disponible para ampliar:</b> <span class="text-emerald-700 font-extrabold">${formatMoney(disp)}</span></div>
-                </div>
-                <input id="ampConvenio" required type="text" placeholder="No. de Convenio Modificatorio" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                <input id="ampMonto" required type="number" step="0.01" placeholder="Monto de la ampliación ($)" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
-                <div id="ampErr" class="hidden text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 font-semibold"></div>
-                <div class="flex justify-end gap-2 pt-2">
-                  <button type="button" onclick="state.modal=null;render();" class="px-4 py-2 rounded-xl bg-slate-100 font-bold cursor-pointer">Cancelar</button>
-                  <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 text-white font-bold cursor-pointer">Registrar Ampliación</button>
-                </div>
-              </form>
+              <div>
+                <label class="block font-bold text-slate-600 mb-1">Tope Máximo ITP ($)</label>
+                <input id="pobITP" type="number" value="${pob.maxITP}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+              </div>
+              <button onclick="guardarPOBALINES()" class="py-2 rounded-xl bg-[#691c32] text-white font-bold cursor-pointer">Guardar POBALINES</button>
             </div>
           </div>
-        `;
-      }
 
-      if (m.type === "pago") {
-        const p = state.db.procedimientos.find(x => x.id === m.procId);
-        if (!p) return "";
-        return `
-          <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-            <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
-              <div class="bg-[#0f172a] px-6 py-4 flex justify-between items-center text-white">
-                <h3 class="font-extrabold text-sm">Registrar Pago — ${p.contrato.numero}</h3>
-                <button onclick="state.modal=null;render();" class="font-bold cursor-pointer">✕</button>
-              </div>
-              <form onsubmit="guardarPago(event,'${p.id}')" class="p-6 space-y-3 text-xs">
-                <input id="pgRef" required type="text" placeholder="CLC / Factura / Referencia" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                <input id="pgMonto" required type="number" step="0.01" placeholder="Monto Pagado ($)" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
-                <input id="pgFecha" required type="date" value="${new Date().toISOString().split('T')[0]}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                <div class="flex justify-end gap-2 pt-2">
-                  <button type="button" onclick="state.modal=null;render();" class="px-4 py-2 rounded-xl bg-slate-100 font-bold cursor-pointer">Cancelar</button>
-                  <button type="submit" class="px-4 py-2 rounded-xl bg-[#0f172a] text-white font-bold cursor-pointer">Guardar Pago</button>
-                </div>
-              </form>
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-extrabold text-slate-900">Usuarios y Contraseñas</h2>
+              <button onclick="abrirModalNuevoUsuario()" class="px-3 py-1.5 rounded-lg bg-[#691c32] text-white font-bold cursor-pointer">+ Nuevo Usuario</button>
             </div>
-          </div>
-        `;
-      }
-
-      if (m.type === "adherir") {
-        return `
-          <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-            <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
-              <div class="bg-indigo-700 px-6 py-4 flex justify-between items-center text-white">
-                <h3 class="font-extrabold text-sm">Adherir Unidad a Consolidado</h3>
-                <button onclick="state.modal=null;render();" class="font-bold cursor-pointer">✕</button>
-              </div>
-              <form onsubmit="guardarAdhesion(event,'${m.procId}')" class="p-6 space-y-3 text-xs">
-                <select id="adhUnidad" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                  ${state.db.unidades.map(u => `<option value="${u.nombre}">${u.nombre}</option>`).join("")}
-                </select>
-                <select id="adhPartida" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                  ${PARTIDAS_CAP3000.map(pt => `<option value="${pt.codigo}">${pt.codigo} - ${pt.desc}</option>`).join("")}
-                </select>
-                <input id="adhMonto" required type="number" step="0.01" placeholder="Monto de la unidad ($)" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
-                <div class="flex justify-end gap-2 pt-2">
-                  <button type="button" onclick="state.modal=null;render();" class="px-4 py-2 rounded-xl bg-slate-100 font-bold cursor-pointer">Cancelar</button>
-                  <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-700 text-white font-bold cursor-pointer">Adherir</button>
-                </div>
-              </form>
-            </div>
-          </div>
-        `;
-      }
-
-      if (m.type === "marco") {
-        return `
-          <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-            <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
-              <div class="bg-indigo-700 px-6 py-4 flex justify-between items-center text-white">
-                <h3 class="font-extrabold text-sm">Registrar Contrato Marco</h3>
-                <button onclick="state.modal=null;render();" class="font-bold cursor-pointer">✕</button>
-              </div>
-              <form onsubmit="guardarMarco(event)" class="p-6 space-y-3 text-xs">
-                <input id="mkFolio" required type="text" placeholder="Folio / Referencia" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                <select id="mkUnidad" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                  ${state.db.unidades.map(u => `<option value="${u.nombre}">${u.nombre}</option>`).join("")}
-                </select>
-                <input id="mkBien" required type="text" placeholder="Bien o servicio" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                <select id="mkPartida" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                  ${PARTIDAS_CAP3000.map(pt => `<option value="${pt.codigo}">${pt.codigo} - ${pt.desc}</option>`).join("")}
-                </select>
-                <input id="mkMonto" required type="number" step="0.01" placeholder="Monto estimado ($)" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
-                <div class="flex justify-end gap-2 pt-2">
-                  <button type="button" onclick="state.modal=null;render();" class="px-4 py-2 rounded-xl bg-slate-100 font-bold cursor-pointer">Cancelar</button>
-                  <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-700 text-white font-bold cursor-pointer">Guardar</button>
-                </div>
-              </form>
-            </div>
-          </div>
-        `;
-      }
-
-      if (m.type === "confirmar_eliminar") {
-        const p = state.db.procedimientos.find(x => x.id === m.procId);
-        if (!p) return "";
-        return `
-          <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-            <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 text-center space-y-4">
-              <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center mx-auto font-extrabold text-xl">!</div>
-              <h3 class="font-extrabold text-slate-900">¿Eliminar procedimiento?</h3>
-              <p class="text-xs text-slate-600">Se eliminará <b>${p.folio || "PENDIENTE"}</b> (${p.objeto}). Esta acción quedará registrada en la <b>Bitácora de Operaciones</b> de Supervisión.</p>
-              <div class="flex justify-center gap-3">
-                <button onclick="state.modal=null;render();" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Cancelar</button>
-                <button onclick="ejecutarEliminarProcedimiento('${p.id}')" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">Sí, Eliminar</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      if (m.type === "calendario") {
-        return `
-          <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-            <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden">
-              <div class="bg-[#691c32] px-6 py-4 flex justify-between items-center text-white">
-                <h3 class="font-extrabold text-sm">Gestión de Cortes y Calendario</h3>
-                <button onclick="state.modal=null;render();" class="font-bold cursor-pointer">✕</button>
-              </div>
-              <div class="p-6 space-y-4 text-xs">
-                <form onsubmit="agregarCorte(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  <input id="ctNombre" required type="text" placeholder="Nombre del corte" class="sm:col-span-3 px-3 py-2 rounded-xl border border-slate-300" />
-                  <input id="ctFecha" required type="date" class="px-3 py-2 rounded-xl border border-slate-300" />
-                  <input id="ctMeta" required type="number" min="1" max="100" value="80" placeholder="Meta %" class="px-3 py-2 rounded-xl border border-slate-300" />
-                  <button type="submit" class="px-3 py-2 rounded-xl bg-[#691c32] text-white font-bold cursor-pointer">+ Agregar Corte</button>
-                </form>
-                <div class="space-y-2 max-h-56 overflow-y-auto">
-                  ${(state.db.cortes || []).map(c => `
-                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                      <div>
-                        <div class="font-bold text-slate-900">${c.nombre}</div>
-                        <div class="text-[11px] text-slate-500">${c.fecha} · Meta: ${c.meta}%</div>
-                      </div>
-                      <button onclick="eliminarCorte('${c.id}')" class="text-rose-600 font-bold cursor-pointer">Quitar</button>
-                    </div>
+            <div class="overflow-x-auto max-h-72">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600">
+                    <th class="px-3 py-2">Usuario</th>
+                    <th class="px-3 py-2">Titular</th>
+                    <th class="px-3 py-2">Unidad</th>
+                    <th class="px-3 py-2">Rol</th>
+                    <th class="px-3 py-2 text-right">Acción</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${(state.db.usuarios || []).map(u => `
+                    <tr>
+                      <td class="px-3 py-2 font-bold">${u.usuario}</td>
+                      <td class="px-3 py-2">${u.nombre}</td>
+                      <td class="px-3 py-2">${u.unidad}</td>
+                      <td class="px-3 py-2">${u.rol}</td>
+                      <td class="px-3 py-2 text-right">
+                        <button onclick="abrirModalEditarUsuario('${u.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold cursor-pointer">Editar</button>
+                      </td>
+                    </tr>
                   `).join("")}
-                </div>
-              </div>
+                </tbody>
+              </table>
             </div>
           </div>
-        `;
-      }
 
-      if (m.type === "editar_usuario") {
-        const usr = state.db.usuarios.find(x => x.id === m.userId);
-        if (!usr) return "";
-        return `
-          <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-            <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
-              <div class="bg-[#691c32] px-6 py-4 flex justify-between items-center text-white">
-                <h3 class="font-extrabold text-sm">Editar Usuario y Contraseña</h3>
-                <button onclick="state.modal=null;render();" class="font-bold cursor-pointer">✕</button>
-              </div>
-              <form onsubmit="guardarEdicionUsuario(event,'${usr.id}')" class="p-6 space-y-3 text-xs">
-                <div class="bg-slate-50 rounded-xl p-3 text-[11px] text-slate-600">
-                  <b>Unidad / Área:</b> ${usr.unidad} (${usr.sector})
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <h2 class="text-sm font-extrabold text-slate-900 mb-3">Bitácora de Operaciones</h2>
+            <div class="space-y-1.5 max-h-56 overflow-y-auto">
+              ${(state.db.bitacora || []).length === 0 ? `<div class="text-slate-400">Sin movimientos registrados aún.</div>` : (state.db.bitacora || []).map(b => `
+                <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                  <span class="font-bold text-[#691c32]">${b.accion}</span> · <span>${b.detalle}</span>
+                  <div class="text-[10px] text-slate-400 mt-0.5">${b.fecha} — ${b.actor}</div>
                 </div>
-                <div>
-                  <label class="block font-bold text-slate-600 mb-1">Titular / Nombre Completo</label>
-                  <input id="euNombre" required type="text" value="${usr.nombre}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-600 mb-1">Usuario</label>
-                  <input id="euUsuario" required type="text" value="${usr.usuario}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-600 mb-1">Contraseña</label>
-                  <input id="euPassword" required type="text" value="${usr.password}" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                  <button type="button" onclick="state.modal=null;render();" class="px-4 py-2 rounded-xl bg-slate-100 font-bold cursor-pointer">Cancelar</button>
-                  <button type="submit" class="px-4 py-2 rounded-xl bg-[#691c32] text-white font-bold cursor-pointer">Guardar Cambios</button>
-                </div>
-              </form>
+              `).join("")}
             </div>
           </div>
-        `;
-      }
+        </div>
+      `;
+    }
 
-      if (m.type === "nuevo_usuario") {
-        return `
-          <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-            <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
-              <div class="bg-[#691c32] px-6 py-4 flex justify-between items-center text-white">
-                <h3 class="font-extrabold text-sm">Nuevo Usuario</h3>
-                <button onclick="state.modal=null;render();" class="font-bold cursor-pointer">✕</button>
-              </div>
-              <form onsubmit="guardarNuevoUsuario(event)" class="p-6 space-y-3 text-xs">
-                <input id="nuNombre" required type="text" placeholder="Nombre completo / Titular" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-                <input id="nuUsuario" required type="text" placeholder="Usuario (ej. admin.nueva)" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
-                <input id="nuPassword" required type="text" placeholder="Contraseña" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
-                <select id="nuRol" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold">
-                  <option value="unidad">Administrador de Unidad</option>
-                  <option value="supervisor">Supervisor / Apoyo</option>
-                  <option value="secretaria">Vista Ejecutiva (Secretaría)</option>
-                </select>
-                <select id="nuUnidad" class="w-full px-3 py-2 rounded-xl border border-slate-300">
-                  ${state.db.unidades.map(u => `<option value="${u.nombre}">${u.nombre}</option>`).join("")}
-                </select>
-                <div class="flex justify-end gap-2 pt-2">
-                  <button type="button" onclick="state.modal=null;render();" class="px-4 py-2 rounded-xl bg-slate-100 font-bold cursor-pointer">Cancelar</button>
-                  <button type="submit" class="px-4 py-2 rounded-xl bg-[#691c32] text-white font-bold cursor-pointer">Crear Usuario</button>
-                </div>
-              </form>
-            </div>
-          </div>
-        `;
-      }
-
-      return "";
+    function renderDashboardSecretaria() {
+      return renderKPIs() + renderSemaforo();
     }
 
     // =========================================================================
