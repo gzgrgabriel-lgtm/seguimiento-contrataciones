@@ -55,70 +55,53 @@
     // =========================================================================
     // CONFIGURACIÓN Y CONEXIÓN GOOGLE SHEETS (/exec)
     // =========================================================================
-    const GOOGLE_SHEETS_URL = "https://script.google.com/macros/s/AKfycbyQuUOLZqAxKrws8TS1V_NVm0j-OQNZUH20pD20g4Y2EQp3YzwD1wmiBzn0rCbrjmm_YQ/exec";
+    const GOOGLE_SHEETS_URL = "https://script.google.com/macros/s/AKfycbxifx7pNhEjgHIB7Jw3N9ZqLyxAJ9o2s3nPVqztAqJnpuLGRL-3dcKx-uwMcCqUvgpApA/exec";
+    let SESSION_TOKEN = sessionStorage.getItem("sc_session_token") || "";
     const STORAGE_KEY = "sc_cultura_bd_v2027_oficial";
 
     // =========================================================================
-    // CATÁLOGO OFICIAL: 23 SECTOR CENTRAL + 12 SECTOR COORDINADOS
+    // CATÁLOGO OFICIAL (SIN CONTRASEÑAS EN EL INDEX.HTML)
     // =========================================================================
     const UNIDADES_OFICIALES = [
-      // Sector Central (23 Unidades)
-      { id: "u01", nombre: "Subsecretaría de Desarrollo Cultural", sector: "Central", titular: "Miriam Reyes Cruz", usuario: "admin.subsecretaria", password: "subsecretaria2027" },
-      { id: "u02", nombre: "Coordinación Nacional de Desarrollo Cultural Infantil (Alas y Raices)", sector: "Central", titular: "Natalia Patricia Ruiz Correa", usuario: "admin.alasyraices", password: "alasyraices2027" },
-      { id: "u03", nombre: "Centro Cultural Helénico", sector: "Central", titular: "Lizeth Paulina Garcia Morales", usuario: "admin.helenico", password: "helenico2027" },
-      { id: "u04", nombre: "Centro de Cultura Digital (Estela de Luz)", sector: "Central", titular: "Adriana Gaspar Martínez", usuario: "admin.culturadigital", password: "culturadigital2027" },
-      { id: "u05", nombre: "Centro de la Imagen", sector: "Central", titular: "Juan José Garduño Escarreola", usuario: "admin.centroimagen", password: "centroimagen2027" },
-      { id: "u06", nombre: "Centro Nacional para la Preservación del Patrimonio Cultural Ferrocarrilero", sector: "Central", titular: "Irais Castillo Toyky", usuario: "admin.ferrocarrilero", password: "ferrocarrilero2027" },
-      { id: "u07", nombre: "Complejo Cultural Los Pinos y Bosque de Chapultepec", sector: "Central", titular: "Verónica Enríquez Peraza", usuario: "admin.lospinos", password: "lospinos2027" },
-      { id: "u08", nombre: "Coordinación Nacional del Sistema Nacional de Fomento Musical", sector: "Central", titular: "Hazel Castañeda Zaragoza", usuario: "admin.fomentomusical", password: "fomentomusical2027" },
-      { id: "u09", nombre: "Coordinación Nacional de Desarrollo Institucional", sector: "Central", titular: "Azucena Ruiz Ruiz", usuario: "admin.desarrolloinstitucional", password: "desarrolloinstitucional2027" },
-      { id: "u10", nombre: "Dirección General de Asuntos Internacionales", sector: "Central", titular: "Michelle Olivo Miranda", usuario: "admin.asuntosinternacionales", password: "asuntosinternacionales2027" },
-      { id: "u11", nombre: "Dirección General de Bibliotecas", sector: "Central", titular: "Alma Liébana", usuario: "admin.bibliotecas", password: "bibliotecas2027" },
-      { id: "u12", nombre: "Dirección General de Circuitos y Festivales Culturales", sector: "Central", titular: "Sofia Salvador Chimal", usuario: "admin.circuitos", password: "circuitos2027" },
-      { id: "u13", nombre: "Dirección General de Comunicación Social", sector: "Central", titular: "José Luis Gutiérrez", usuario: "admin.comunicacion", password: "comunicacion2027" },
-      { id: "u14", nombre: "Dirección General de Culturas Populares, Indígenas y Urbanas", sector: "Central", titular: "Raquel Rebollo", usuario: "admin.culturaspopulares", password: "culturaspopulares2027" },
-      { id: "u15", nombre: "Dirección General de Formación y Gestión Cultural", sector: "Central", titular: "Lluvia Sepulveda", usuario: "admin.formacion", password: "formacion2027" },
-      { id: "u16", nombre: "Dirección General de la Fonoteca Nacional", sector: "Central", titular: "Octavio Medina Camarena", usuario: "admin.fonoteca", password: "fonoteca2027" },
-      { id: "u17", nombre: "Dirección General de Sitios y Monumentos del Patrimonio Cultural", sector: "Central", titular: "Ma. Cecilia Herrera Montero", usuario: "admin.sitiosymonumentos", password: "sitiosymonumentos2027" },
-      { id: "u18", nombre: "Dirección General de Vinculación Cultural", sector: "Central", titular: "Carlos Caire", usuario: "admin.vinculacion", password: "vinculacion2027" },
-      { id: "u19", nombre: "Dirección General del Centro Nacional de las Artes", sector: "Central", titular: "Elena Vergara Paz", usuario: "admin.cenart", password: "cenart2027" },
-      { id: "u20", nombre: "Dirección General del Sistema de Apoyos a la Creación y Proyectos Culturales", sector: "Central", titular: "Gabriela Roque Deplanche Galván", usuario: "admin.sistemaapoyos", password: "sistemaapoyos2027" },
-      { id: "u21", nombre: "Dirección de Recursos Materiales y Servicios Generales", sector: "Central", titular: "Claudia Alcantara", usuario: "admin.recursosmateriales", password: "recursosmateriales2027" },
-      { id: "u22", nombre: "Dirección General de Administración", sector: "Central", titular: "Samuel Gámez", usuario: "admin.administracion", password: "administracion2027" },
-      { id: "u23", nombre: "Dirección General de Tecnologías de la Información y Comunicaciones", sector: "Central", titular: "Gabriela Sandoval Méndez", usuario: "admin.tic", password: "tic2027" },
-
-      // Sector Coordinados (12 Entidades)
-      { id: "c01", nombre: "Canal Veintidós, Televisora Metropolitana (CANAL 22)", sector: "Coordinados", titular: "Miguel Angel Rangel", usuario: "admin.canal22", password: "canal222027" },
-      { id: "c02", nombre: "Instituto Nacional de Lenguas Indígenas (INALI)", sector: "Coordinados", titular: "Adela Mora Hernández", usuario: "admin.inali", password: "inali2027" },
-      { id: "c03", nombre: "Instituto Nacional del Derecho de Autor (INDAUTOR)", sector: "Coordinados", titular: "Verónica Ángeles Morales", usuario: "admin.indautor", password: "indautor2027" },
-      { id: "c04", nombre: "Instituto Mexicano de Cinematografía (IMCINE)", sector: "Coordinados", titular: "Claudia Delgado Martínez", usuario: "admin.imcine", password: "imcine2027" },
-      { id: "c05", nombre: "Cineteca Nacional", sector: "Coordinados", titular: "Vicente Cázares Avilés", usuario: "admin.cineteca", password: "cineteca2027" },
-      { id: "c06", nombre: "Centro de Capacitación Cinematográfica (CCC)", sector: "Coordinados", titular: "Miguel Ángel Nava Hernández", usuario: "admin.ccc", password: "ccc2027" },
-      { id: "c07", nombre: "Instituto Nacional de Antropología e Historia (INAH)", sector: "Coordinados", titular: "Pedro Velázquez Beltrán", usuario: "admin.inah", password: "inah2027" },
-      { id: "c08", nombre: "Fondo Nacional para el Fomento de las Artesanías (FONART)", sector: "Coordinados", titular: "Mónica Iglesias", usuario: "admin.fonart", password: "fonart2027" },
-      { id: "c09", nombre: "Radio Educación", sector: "Coordinados", titular: "Alejandro Arana Velázquez", usuario: "admin.radioeducacion", password: "radioeducacion2027" },
-      { id: "c10", nombre: "Instituto Nacional de Estudios Históricos de las Revoluciones de México", sector: "Coordinados", titular: "Enrique Trejo Sánchez", usuario: "admin.inehrm", password: "inehrm2027" },
-      { id: "c11", nombre: "Estudios Churubusco", sector: "Coordinados", titular: "Félix Alberto Vázquez Pérez", usuario: "admin.churubusco", password: "churubusco2027" },
-      { id: "c12", nombre: "CECUT", sector: "Coordinados", titular: "Lorena Arellano", usuario: "admin.cecut", password: "cecut2027" }
+      { id: "u01", nombre: "Subsecretaría de Desarrollo Cultural", sector: "Central", titular: "Miriam Reyes Cruz" },
+      { id: "u02", nombre: "Coordinación Nacional de Desarrollo Cultural Infantil (Alas y Raices)", sector: "Central", titular: "Natalia Patricia Ruiz Correa" },
+      { id: "u03", nombre: "Centro Cultural Helénico", sector: "Central", titular: "Lizeth Paulina Garcia Morales" },
+      { id: "u04", nombre: "Centro de Cultura Digital (Estela de Luz)", sector: "Central", titular: "Adriana Gaspar Martínez" },
+      { id: "u05", nombre: "Centro de la Imagen", sector: "Central", titular: "Juan José Garduño Escarreola" },
+      { id: "u06", nombre: "Centro Nacional para la Preservación del Patrimonio Cultural Ferrocarrilero", sector: "Central", titular: "Irais Castillo Toyky" },
+      { id: "u07", nombre: "Complejo Cultural Los Pinos y Bosque de Chapultepec", sector: "Central", titular: "Verónica Enríquez Peraza" },
+      { id: "u08", nombre: "Coordinación Nacional del Sistema Nacional de Fomento Musical", sector: "Central", titular: "Hazel Castañeda Zaragoza" },
+      { id: "u09", nombre: "Coordinación Nacional de Desarrollo Institucional", sector: "Central", titular: "Azucena Ruiz Ruiz" },
+      { id: "u10", nombre: "Dirección General de Asuntos Internacionales", sector: "Central", titular: "Michelle Olivo Miranda" },
+      { id: "u11", nombre: "Dirección General de Bibliotecas", sector: "Central", titular: "Alma Liébana" },
+      { id: "u12", nombre: "Dirección General de Circuitos y Festivales Culturales", sector: "Central", titular: "Sofia Salvador Chimal" },
+      { id: "u13", nombre: "Dirección General de Comunicación Social", sector: "Central", titular: "José Luis Gutiérrez" },
+      { id: "u14", nombre: "Dirección General de Culturas Populares, Indígenas y Urbanas", sector: "Central", titular: "Raquel Rebollo" },
+      { id: "u15", nombre: "Dirección General de Formación y Gestión Cultural", sector: "Central", titular: "Lluvia Sepulveda" },
+      { id: "u16", nombre: "Dirección General de la Fonoteca Nacional", sector: "Central", titular: "Octavio Medina Camarena" },
+      { id: "u17", nombre: "Dirección General de Sitios y Monumentos del Patrimonio Cultural", sector: "Central", titular: "Ma. Cecilia Herrera Montero" },
+      { id: "u18", nombre: "Dirección General de Vinculación Cultural", sector: "Central", titular: "Carlos Caire" },
+      { id: "u19", nombre: "Dirección General del Centro Nacional de las Artes", sector: "Central", titular: "Elena Vergara Paz" },
+      { id: "u20", nombre: "Dirección General del Sistema de Apoyos a la Creación y Proyectos Culturales", sector: "Central", titular: "Gabriela Roque Deplanche Galván" },
+      { id: "u21", nombre: "Dirección de Recursos Materiales y Servicios Generales", sector: "Central", titular: "Claudia Alcantara" },
+      { id: "u22", nombre: "Dirección General de Administración", sector: "Central", titular: "Samuel Gámez" },
+      { id: "u23", nombre: "Dirección General de Tecnologías de la Información y Comunicaciones", sector: "Central", titular: "Gabriela Sandoval Méndez" },
+      { id: "c01", nombre: "Canal Veintidós, Televisora Metropolitana (CANAL 22)", sector: "Coordinados", titular: "Miguel Angel Rangel" },
+      { id: "c02", nombre: "Instituto Nacional de Lenguas Indígenas (INALI)", sector: "Coordinados", titular: "Adela Mora Hernández" },
+      { id: "c03", nombre: "Instituto Nacional del Derecho de Autor (INDAUTOR)", sector: "Coordinados", titular: "Verónica Ángeles Morales" },
+      { id: "c04", nombre: "Instituto Mexicano de Cinematografía (IMCINE)", sector: "Coordinados", titular: "Claudia Delgado Martínez" },
+      { id: "c05", nombre: "Cineteca Nacional", sector: "Coordinados", titular: "Vicente Cázares Avilés" },
+      { id: "c06", nombre: "Centro de Capacitación Cinematográfica (CCC)", sector: "Coordinados", titular: "Miguel Ángel Nava Hernández" },
+      { id: "c07", nombre: "Instituto Nacional de Antropología e Historia (INAH)", sector: "Coordinados", titular: "Pedro Velázquez Beltrán" },
+      { id: "c08", nombre: "Fondo Nacional para el Fomento de las Artesanías (FONART)", sector: "Coordinados", titular: "Mónica Iglesias" },
+      { id: "c09", nombre: "Radio Educación", sector: "Coordinados", titular: "Alejandro Arana Velázquez" },
+      { id: "c10", nombre: "Instituto Nacional de Estudios Históricos de las Revoluciones de México", sector: "Coordinados", titular: "Enrique Trejo Sánchez" },
+      { id: "c11", nombre: "Estudios Churubusco", sector: "Coordinados", titular: "Félix Alberto Vázquez Pérez" },
+      { id: "c12", nombre: "CECUT", sector: "Coordinados", titular: "Lorena Arellano" }
     ];
 
     function crearUsuariosIniciales() {
-      const usuarios = [
-        { id: "u_sup", usuario: "supervisor", password: "1234", nombre: "Supervisor General (Subdirección)", rol: "supervisor", unidad: "Todas las Unidades", sector: "Institucional" },
-        { id: "u_sec", usuario: "SECRETARIA", password: "secretaria2027", nombre: "Titular de la Secretaría de Cultura", rol: "secretaria", unidad: "Todas las Unidades", sector: "Ejecutivo" }
-      ];
-      UNIDADES_OFICIALES.forEach(u => {
-        usuarios.push({
-          id: "usr_" + u.id,
-          usuario: u.usuario,
-          password: u.password,
-          nombre: u.titular,
-          rol: "unidad",
-          unidad: u.nombre,
-          sector: u.sector
-        });
-      });
-      return usuarios;
+      return [];
     }
 
     const HITOS_INICIALES = [
@@ -264,14 +247,16 @@
     function registrarBitacora(accion, detalle) {
       const now = new Date().toLocaleString("es-MX");
       const actor = state.user ? `${state.user.usuario} (${state.user.nombre})` : "Sistema";
-      state.db.bitacora.unshift({
-        id: "b_" + Date.now(),
+      const entrada = {
+        id: "b_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
         fecha: now,
         actor,
         accion,
         detalle
-      });
+      };
+      state.db.bitacora.unshift(entrada);
       if (state.db.bitacora.length > 200) state.db.bitacora.pop();
+      enviarOperacionSheets({ op: "add_bitacora", item: entrada });
     }
 
     function showToast(msg, tipo = "ok") {
@@ -328,17 +313,16 @@
       } catch (e) {
         console.warn("Error guardando en localStorage", e);
       }
-      sincronizarGoogleSheetsPOST();
     }
 
-    function sincronizarGoogleSheetsPOST() {
-      if (!GOOGLE_SHEETS_URL) return;
+    function enviarOperacionSheets(payload) {
+      if (!GOOGLE_SHEETS_URL || !SESSION_TOKEN) return;
       state.syncStatus = "Guardando...";
       fetch(GOOGLE_SHEETS_URL, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ data: state.db })
+        body: JSON.stringify(Object.assign({ token: SESSION_TOKEN }, payload))
       }).then(() => {
         state.syncStatus = "Sincronizado";
       }).catch(() => {
@@ -347,15 +331,15 @@
     }
 
     function cargarDesdeGoogleSheetsJSONP() {
-      if (!GOOGLE_SHEETS_URL) return;
+      if (!GOOGLE_SHEETS_URL || !SESSION_TOKEN) return;
       const cbName = "gs_cb_" + Date.now();
       window[cbName] = function (resp) {
         try {
           if (resp && resp.ok && resp.data && typeof resp.data === "object") {
             if (Array.isArray(resp.data.procedimientos)) state.db.procedimientos = resp.data.procedimientos;
             if (Array.isArray(resp.data.contratosMarco)) state.db.contratosMarco = resp.data.contratosMarco;
-            if (Array.isArray(resp.data.pobalines)) state.db.pobalines = resp.data.pobalines;
             if (resp.data.pobalines) state.db.pobalines = resp.data.pobalines;
+            if (Array.isArray(resp.data.cortes) && resp.data.cortes.length) state.db.cortes = resp.data.cortes;
             if (Array.isArray(resp.data.usuarios) && resp.data.usuarios.length) state.db.usuarios = resp.data.usuarios;
             if (Array.isArray(resp.data.historico)) state.db.historico = resp.data.historico;
             if (Array.isArray(resp.data.bitacora)) state.db.bitacora = resp.data.bitacora;
@@ -371,7 +355,7 @@
         }
       };
       const script = document.createElement("script");
-      script.src = `${GOOGLE_SHEETS_URL}?callback=${cbName}&t=${Date.now()}`;
+      script.src = `${GOOGLE_SHEETS_URL}?token=${encodeURIComponent(SESSION_TOKEN)}&callback=${cbName}&t=${Date.now()}`;
       script.onerror = function () {
         state.syncStatus = "Local";
         delete window[cbName];
@@ -380,41 +364,46 @@
     }
 
     // =========================================================================
-    // LOGIN (SIN MOSTRAR DATOS NI PISTAS DE ACCESO)
+    // LOGIN EN SERVIDOR (SIN CONTRASEÑAS NI TOKEN EN INDEX.HTML)
     // =========================================================================
     function handleLogin(e) {
       e.preventDefault();
       const uVal = document.getElementById("loginUser").value.trim();
       const pVal = document.getElementById("loginPass").value.trim();
       const errEl = document.getElementById("loginError");
+      errEl.classList.add("hidden");
 
-      asegurarCatalogoUnidadesOficial();
-
-      let encontrado = state.db.usuarios.find(
-        u => u.usuario.toLowerCase() === uVal.toLowerCase() && u.password === pVal
-      );
-
-      // Respaldo garantizado para supervisor
-      if (!encontrado && uVal.toLowerCase() === "supervisor" && pVal === "1234") {
-        encontrado = state.db.usuarios.find(u => u.usuario === "supervisor");
-      }
-
-      if (!encontrado) {
-        errEl.textContent = "Usuario o contraseña incorrectos.";
+      const cbName = "gs_login_" + Date.now();
+      window[cbName] = function (resp) {
+        try {
+          if (resp && resp.ok && resp.user && resp.sessionToken) {
+            SESSION_TOKEN = resp.sessionToken;
+            sessionStorage.setItem("sc_session_token", SESSION_TOKEN);
+            state.user = resp.user;
+            state.tab = resp.user.rol === "secretaria" ? "dashboard_secretaria" : "procedimientos";
+            render();
+            cargarDesdeGoogleSheetsJSONP();
+          } else {
+            errEl.textContent = (resp && resp.error) || "Usuario o contraseña incorrectos.";
+            errEl.classList.remove("hidden");
+          }
+        } finally {
+          delete window[cbName];
+        }
+      };
+      const script = document.createElement("script");
+      script.src = `${GOOGLE_SHEETS_URL}?op=login&usuario=${encodeURIComponent(uVal)}&password=${encodeURIComponent(pVal)}&callback=${cbName}&t=${Date.now()}`;
+      script.onerror = function () {
+        errEl.textContent = "No se pudo conectar con el servidor de autenticación.";
         errEl.classList.remove("hidden");
-        return;
-      }
-
-      state.user = encontrado;
-      if (encontrado.rol === "secretaria") {
-        state.tab = "dashboard_secretaria";
-      } else {
-        state.tab = "procedimientos";
-      }
-      render();
+        delete window[cbName];
+      };
+      document.body.appendChild(script);
     }
 
     function handleLogout() {
+      SESSION_TOKEN = "";
+      sessionStorage.removeItem("sc_session_token");
       state.user = null;
       state.modal = null;
       render();
@@ -1524,6 +1513,7 @@
       };
 
       state.db.procedimientos.unshift(nuevo);
+      enviarOperacionSheets({ op: "upsert_proc", item: nuevo });
       registrarBitacora("ALTA PROCEDIMIENTO", `${folio} (${tipo}) - ${unidad} - ${objeto}`);
       guardarEstado();
       state.modal = null;
@@ -1540,14 +1530,35 @@
       if (!p) return;
       if (!p.hitosEstado) p.hitosEstado = {};
       const notaEl = document.getElementById("nota_" + hitoId);
+      const pdfEl = document.getElementById("pdf_" + hitoId);
       p.hitosEstado[hitoId] = {
         completado: checked,
         fecha: new Date().toISOString().split("T")[0],
-        nota: notaEl ? notaEl.value.trim() : ""
+        nota: notaEl ? notaEl.value.trim() : "",
+        pdfUrl: pdfEl ? pdfEl.value.trim() : ""
       };
+      enviarOperacionSheets({ op: "upsert_proc", item: p });
       registrarBitacora("NOTIFICACIÓN HITO", `${p.folio} - Hito ${hitoId} marcado como ${checked ? "cumplido" : "pendiente"}`);
       guardarEstado();
       render();
+    }
+
+    function guardarDetalleHito(procId, hitoId) {
+      const p = state.db.procedimientos.find(x => x.id === procId);
+      if (!p) return;
+      if (!p.hitosEstado) p.hitosEstado = {};
+      const prev = p.hitosEstado[hitoId] || { completado: false, fecha: "" };
+      const notaEl = document.getElementById("nota_" + hitoId);
+      const pdfEl = document.getElementById("pdf_" + hitoId);
+      p.hitosEstado[hitoId] = {
+        completado: Boolean(prev.completado),
+        fecha: prev.fecha || new Date().toISOString().split("T")[0],
+        nota: notaEl ? notaEl.value.trim() : "",
+        pdfUrl: pdfEl ? pdfEl.value.trim() : ""
+      };
+      enviarOperacionSheets({ op: "upsert_proc", item: p });
+      guardarEstado();
+      showToast("Enlace PDF y observación guardados.");
     }
 
     function guardarContratoFormalizado(e, procId) {
@@ -1562,6 +1573,7 @@
       };
       if (!p.hitosEstado) p.hitosEstado = {};
       p.hitosEstado.h12 = { completado: true, fecha: new Date().toISOString().split("T")[0], nota: "Contrato formalizado" };
+      enviarOperacionSheets({ op: "upsert_proc", item: p });
       registrarBitacora("CONTRATO FORMALIZADO", `${p.contrato.numero} - ${p.unidad} - ${formatMoney(p.contrato.monto)}`);
       guardarEstado();
       state.modal = null;
@@ -1600,6 +1612,7 @@
         monto,
         fecha: new Date().toISOString().split("T")[0]
       });
+      enviarOperacionSheets({ op: "upsert_proc", item: p });
       registrarBitacora("AMPLIACIÓN CONTRATO (20%)", `${p.contrato.numero} - Convenio ${convenio} por ${formatMoney(monto)}`);
       guardarEstado();
       state.modal = null;
@@ -1620,6 +1633,7 @@
       const fecha = document.getElementById("pgFecha").value;
       if (!p.pagos) p.pagos = [];
       p.pagos.push({ id: "pg_" + Date.now(), monto, ref, fecha });
+      enviarOperacionSheets({ op: "upsert_proc", item: p });
       registrarBitacora("PAGO REGISTRADO", `${p.contrato.numero} - ${formatMoney(monto)} (${ref})`);
       guardarEstado();
       state.modal = null;
@@ -1640,6 +1654,7 @@
       const monto = Number(document.getElementById("adhMonto").value || 0);
       if (!p.adheridas) p.adheridas = [];
       p.adheridas.push({ unidad, partida, monto });
+      enviarOperacionSheets({ op: "upsert_proc", item: p });
       registrarBitacora("ADHESIÓN CONSOLIDADO", `${p.folio} - ${unidad} (${partida}: ${formatMoney(monto)})`);
       guardarEstado();
       state.modal = null;
@@ -1656,9 +1671,9 @@
       const folio = document.getElementById("mkFolio").value.trim();
       const unidad = document.getElementById("mkUnidad").value;
       const bien = document.getElementById("mkBien").value.trim();
-      const partida = document.getElementById("mkPartida").value;
-      const monto = Number(document.getElementById("mkMonto").value || 0);
-      state.db.contratosMarco.unshift({ id: "mk_" + Date.now(), folio, unidad, bien, partida, monto });
+      const nuevoMarco = { id: "mk_" + Date.now(), folio, unidad, bien, partida, monto };
+      state.db.contratosMarco.unshift(nuevoMarco);
+      enviarOperacionSheets({ op: "add_marco", item: nuevoMarco });
       registrarBitacora("ALTA CONTRATO MARCO", `${folio} - ${unidad}`);
       guardarEstado();
       state.modal = null;
@@ -1675,6 +1690,7 @@
       if (idx === -1) return;
       const p = state.db.procedimientos[idx];
       state.db.procedimientos.splice(idx, 1);
+      enviarOperacionSheets({ op: "delete_proc", id: p.id });
       registrarBitacora("ELIMINACIÓN PROCEDIMIENTO", `${p.folio || "PENDIENTE"} (${p.tipo}) - ${p.unidad} - ${p.objeto}`);
       guardarEstado();
       state.modal = null;
@@ -1712,6 +1728,7 @@
       if (state.user && state.user.id === usr.id) {
         state.user = Object.assign({}, usr);
       }
+      enviarOperacionSheets({ op: "upsert_user", item: usr });
       registrarBitacora("EDICIÓN USUARIO", `Se actualizó usuario/contraseña de ${usr.unidad} (${usr.usuario})`);
       guardarEstado();
       state.modal = null;
@@ -1726,9 +1743,7 @@
       const rol = document.getElementById("nuRol").value;
       const unidad = document.getElementById("nuUnidad").value;
       const foundU = state.db.unidades.find(u => u.nombre === unidad);
-      const sector = rol === "supervisor" ? "Institucional" : rol === "secretaria" ? "Ejecutivo" : (foundU ? foundU.sector : "Central");
-
-      state.db.usuarios.push({
+      const nuevoUsr = {
         id: "usr_" + Date.now(),
         usuario,
         password,
@@ -1736,7 +1751,9 @@
         rol,
         unidad: rol === "unidad" ? unidad : "Todas las Unidades",
         sector
-      });
+      };
+      state.db.usuarios.push(nuevoUsr);
+      enviarOperacionSheets({ op: "upsert_user", item: nuevoUsr });
       registrarBitacora("ALTA USUARIO", `Se creó la cuenta ${usuario} (${rol})`);
       guardarEstado();
       state.modal = null;
@@ -1750,6 +1767,7 @@
       const meta = Number(document.getElementById("ctMeta").value || 75);
       if (!nombre || !fecha) return;
       state.db.cortes.push({ id: "c_" + Date.now(), nombre, fecha, meta });
+      enviarOperacionSheets({ op: "save_config", key: "cortes", value: state.db.cortes });
       registrarBitacora("NUEVO CORTE", `${nombre} (${fecha}) - Meta ${meta}%`);
       guardarEstado();
       render();
@@ -1757,6 +1775,7 @@
 
     function eliminarCorte(id) {
       state.db.cortes = (state.db.cortes || []).filter(c => c.id !== id);
+      enviarOperacionSheets({ op: "save_config", key: "cortes", value: state.db.cortes });
       guardarEstado();
       render();
     }
@@ -1764,6 +1783,7 @@
     function guardarPOBALINES() {
       state.db.pobalines.maxAD = Number(document.getElementById("pobAD").value || 550000);
       state.db.pobalines.maxITP = Number(document.getElementById("pobITP").value || 2450000);
+      enviarOperacionSheets({ op: "save_config", key: "pobalines", value: state.db.pobalines });
       registrarBitacora("ACTUALIZACIÓN POBALINES", `AD: ${formatMoney(state.db.pobalines.maxAD)} | ITP: ${formatMoney(state.db.pobalines.maxITP)}`);
       guardarEstado();
       showToast("Umbrales POBALINES actualizados.");
@@ -1773,6 +1793,7 @@
       const procs = state.db.procedimientos || [];
       const prom = procs.length ? Math.round(procs.reduce((s, p) => s + calcularAvanceProc(p), 0) / procs.length) : 0;
       state.db.historico.unshift({ fecha: new Date().toISOString().split("T")[0], total: procs.length, avance: prom });
+      enviarOperacionSheets({ op: "save_config", key: "historico", value: state.db.historico });
       guardarEstado();
       showToast("Corte histórico guardado.");
     }
@@ -1902,17 +1923,33 @@
               <div class="p-5 overflow-y-auto space-y-2.5 text-xs">
                 ${state.db.hitos.map(h => {
                   const est = (p.hitosEstado && p.hitosEstado[h.id]) || {};
+                  const pdfLink = (est.pdfUrl || "").trim();
                   return `
-                    <div class="flex flex-col sm:flex-row sm:items-center gap-2 border border-slate-200 rounded-xl p-3 ${est.completado?'bg-emerald-50/60 border-emerald-200':'bg-white'}">
-                      <label class="flex items-center gap-2.5 flex-1 cursor-pointer">
-                        <input type="checkbox" ${est.completado?'checked':''} onchange="toggleHito('${p.id}','${h.id}',this.checked)" class="w-4 h-4 accent-[#691c32]" />
-                        <div>
-                          <div class="font-bold text-slate-900">${h.nombre}</div>
-                          <div class="text-[10px] text-slate-500">Responsable: ${h.responsable} ${est.fecha ? `· Notificado: ${est.fecha}` : ""}</div>
-                        </div>
-                      </label>
-                      <input id="nota_${h.id}" type="text" value="${est.nota || ""}" placeholder="Observación / lo informado por Materiales"
-                        class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] w-full sm:w-56" />
+                    <div class="flex flex-col gap-2 border border-slate-200 rounded-xl p-3 ${est.completado?'bg-emerald-50/60 border-emerald-200':'bg-white'}">
+                      <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <label class="flex items-center gap-2.5 flex-1 cursor-pointer">
+                          <input type="checkbox" ${est.completado?'checked':''} onchange="toggleHito('${p.id}','${h.id}',this.checked)" class="w-4 h-4 accent-[#691c32]" />
+                          <div>
+                            <div class="font-bold text-slate-900">${h.nombre}</div>
+                            <div class="text-[10px] text-slate-500">Responsable: ${h.responsable} ${est.fecha ? `· Notificado: ${est.fecha}` : ""}</div>
+                          </div>
+                        </label>
+                        <input id="nota_${h.id}" type="text" value="${est.nota || ""}" onchange="guardarDetalleHito('${p.id}','${h.id}')" placeholder="Observación / lo informado por Materiales"
+                          class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] w-full sm:w-56" />
+                      </div>
+                      <div class="flex flex-col sm:flex-row sm:items-center gap-2 pl-6">
+                        <input id="pdf_${h.id}" type="url" value="${pdfLink}" onchange="guardarDetalleHito('${p.id}','${h.id}')"
+                          placeholder="Pega aquí el enlace del PDF de respaldo (https://drive.google.com/...)"
+                          class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 text-[11px] bg-white" />
+                        ${pdfLink ? `
+                          <a href="${pdfLink}" target="_blank" rel="noopener noreferrer"
+                            class="px-3 py-1.5 rounded-lg bg-[#691c32] hover:bg-[#521426] text-white font-bold text-[11px] text-center whitespace-nowrap">
+                            Ver PDF
+                          </a>
+                        ` : `
+                          <span class="text-[10px] text-slate-400 whitespace-nowrap">Sin enlace PDF</span>
+                        `}
+                      </div>
                     </div>
                   `;
                 }).join("")}
