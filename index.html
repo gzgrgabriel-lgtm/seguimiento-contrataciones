@@ -281,6 +281,18 @@
       return cortes[0] || { nombre: "Sin corte programado", fecha: state.db.fechaCierreSICOP || "2026-12-15", meta: 75 };
     }
 
+    function getSemaforoInfo(avance, meta) {
+      const a = Number(avance || 0);
+      const m = Number(meta || 75);
+      if (a >= m) {
+        return { label: "En tiempo", bg: "bg-emerald-100", text: "text-emerald-800", dot: "bg-emerald-600" };
+      }
+      if (a >= m - 25) {
+        return { label: "Alerta", bg: "bg-amber-100", text: "text-amber-800", dot: "bg-amber-500" };
+      }
+      return { label: "Muy retrasado", bg: "bg-rose-100", text: "text-rose-800", dot: "bg-rose-600" };
+    }
+
     function registrarBitacora(accion, detalle) {
       const now = new Date().toLocaleString("es-MX");
       const actor = state.user ? `${state.user.usuario} (${state.user.nombre})` : "Sistema";
@@ -410,8 +422,37 @@
       const errEl = document.getElementById("loginError");
       errEl.classList.add("hidden");
 
+      if (!uVal || !pVal) {
+        errEl.textContent = "Por favor ingresa usuario y contraseña.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const btn = e.target.querySelector('button[type="submit"]');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Validando...";
+      }
+
       const cbName = "gs_login_" + Date.now();
+      const timeoutId = setTimeout(() => {
+        if (window[cbName]) {
+          delete window[cbName];
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "Iniciar Sesión";
+          }
+          errEl.textContent = "Tiempo de espera agotado al conectar con Google Sheets. Verifica tu conexión o la URL /exec.";
+          errEl.classList.remove("hidden");
+        }
+      }, 15000);
+
       window[cbName] = function (resp) {
+        clearTimeout(timeoutId);
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Iniciar Sesión";
+        }
         try {
           if (resp && resp.ok && resp.user && resp.sessionToken) {
             SESSION_TOKEN = resp.sessionToken;
@@ -424,14 +465,23 @@
             errEl.textContent = (resp && resp.error) || "Usuario o contraseña incorrectos.";
             errEl.classList.remove("hidden");
           }
+        } catch (err) {
+          errEl.textContent = "Error al procesar la respuesta del servidor.";
+          errEl.classList.remove("hidden");
         } finally {
           delete window[cbName];
         }
       };
+
       const script = document.createElement("script");
       script.src = `${GOOGLE_SHEETS_URL}?op=login&usuario=${encodeURIComponent(uVal)}&password=${encodeURIComponent(pVal)}&callback=${cbName}&t=${Date.now()}`;
       script.onerror = function () {
-        errEl.textContent = "No se pudo conectar con el servidor de autenticación.";
+        clearTimeout(timeoutId);
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Iniciar Sesión";
+        }
+        errEl.textContent = "No se pudo conectar con el servidor de autenticación (verifica permisos de Apps Script).";
         errEl.classList.remove("hidden");
         delete window[cbName];
       };
