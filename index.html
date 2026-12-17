@@ -121,23 +121,60 @@
 
     const PARTIDAS_CAP3000 = [
       { codigo: "31101", desc: "Servicio de energía eléctrica" },
+      { codigo: "31201", desc: "Servicio de gas" },
       { codigo: "31301", desc: "Servicio de agua" },
       { codigo: "31401", desc: "Servicio telefónico convencional" },
+      { codigo: "31501", desc: "Servicio de telefonía celular" },
+      { codigo: "31601", desc: "Servicios de telecomunicaciones y satélites" },
       { codigo: "31701", desc: "Servicios de conducción de señales analógicas y digitales" },
+      { codigo: "31801", desc: "Servicio postal" },
+      { codigo: "31901", desc: "Servicios integrales y otros servicios" },
+      { codigo: "32101", desc: "Arrendamiento de terrenos" },
       { codigo: "32201", desc: "Arrendamiento de edificios y locales" },
       { codigo: "32301", desc: "Arrendamiento de equipo y bienes informáticos" },
+      { codigo: "32302", desc: "Arrendamiento de mobiliario y equipo de administración" },
+      { codigo: "32401", desc: "Arrendamiento de equipo e instrumental médico y de laboratorio" },
       { codigo: "32501", desc: "Arrendamiento de vehículos terrestres" },
+      { codigo: "32601", desc: "Arrendamiento de maquinaria, otros equipos y herramientas" },
+      { codigo: "32701", desc: "Patentes, regalías y otros" },
+      { codigo: "32901", desc: "Otros arrendamientos" },
       { codigo: "33101", desc: "Asesorías asociadas a convenios o acuerdos" },
+      { codigo: "33104", desc: "Otras asesorías para la operación de programas" },
+      { codigo: "33201", desc: "Servicios de diseño, arquitectura, ingeniería y actividades relacionadas" },
       { codigo: "33301", desc: "Servicios de desarrollo de aplicaciones informáticas" },
+      { codigo: "33302", desc: "Servicios de estadística y geografía" },
+      { codigo: "33303", desc: "Servicios relacionados con certificación de procesos" },
+      { codigo: "33401", desc: "Servicios para capacitación a servidores públicos" },
+      { codigo: "33501", desc: "Estudios e investigaciones" },
+      { codigo: "33601", desc: "Servicios relacionados con traducciones" },
       { codigo: "33602", desc: "Otros servicios comerciales" },
+      { codigo: "33603", desc: "Impresiones de documentos oficiales para la prestación de servicios públicos" },
+      { codigo: "33604", desc: "Impresión y elaboración de material informativo" },
       { codigo: "33801", desc: "Servicios de vigilancia" },
       { codigo: "33901", desc: "Subcontratación de servicios con terceros" },
+      { codigo: "33903", desc: "Servicios integrales" },
+      { codigo: "34101", desc: "Servicios bancarios y financieros" },
+      { codigo: "34501", desc: "Seguros de bienes patrimoniales" },
+      { codigo: "34701", desc: "Fletes y maniobras" },
       { codigo: "35101", desc: "Conservación y mantenimiento menor de inmuebles" },
+      { codigo: "35201", desc: "Mantenimiento y conservación de mobiliario y equipo de administración" },
       { codigo: "35301", desc: "Mantenimiento y conservación de bienes informáticos" },
+      { codigo: "35501", desc: "Mantenimiento y conservación de vehículos terrestres" },
+      { codigo: "35701", desc: "Mantenimiento y conservación de maquinaria y equipo" },
       { codigo: "35801", desc: "Servicios de lavandería, limpieza e higiene" },
+      { codigo: "35901", desc: "Servicios de jardinería y fumigación" },
       { codigo: "36101", desc: "Difusión de mensajes sobre programas y actividades gubernamentales" },
+      { codigo: "36201", desc: "Difusión de mensajes comerciales para promover la venta de productos o servicios" },
+      { codigo: "36601", desc: "Servicio de creación y difusión de contenido exclusivamente a través de Internet" },
+      { codigo: "36901", desc: "Servicios relacionados con monitoreo de información en medios masivos" },
+      { codigo: "37104", desc: "Pasajes aéreos nacionales para servidores públicos de mando" },
+      { codigo: "37204", desc: "Pasajes terrestres nacionales para servidores públicos de mando" },
+      { codigo: "37504", desc: "Viáticos nacionales para servidores públicos en el desempeño de funciones oficiales" },
+      { codigo: "38101", desc: "Gastos de ceremonial" },
       { codigo: "38201", desc: "Gastos de orden social y cultural" },
-      { codigo: "38301", desc: "Congresos y convenciones" }
+      { codigo: "38301", desc: "Congresos y convenciones" },
+      { codigo: "38401", desc: "Exposiciones" },
+      { codigo: "39901", desc: "Otros servicios generales" }
     ];
 
     // Estado Global
@@ -207,26 +244,26 @@
       }
       return dias;
     }
-
-    function getSemaforoInfo(avance, metaCorte = 75) {
-      if (avance >= metaCorte || avance >= 90) {
-        return { label: "En tiempo", color: "emerald", bg: "bg-emerald-100", text: "text-emerald-800", dot: "bg-emerald-500" };
-      } else if (avance >= Math.max(40, metaCorte - 25)) {
-        return { label: "Alerta", color: "amber", bg: "bg-amber-100", text: "text-amber-800", dot: "bg-amber-500" };
-      } else {
-        return { label: "Muy retrasado", color: "rose", bg: "bg-rose-100", text: "text-rose-800", dot: "bg-rose-500" };
-      }
+    function getHitosAplicables(p) {
+      const todos = state.db.hitos || HITOS_INICIALES;
+      return todos.filter(h => {
+        if (h.categoria === "PRESUPUESTO" && p && p.reqValidacion === false) return false;
+        if (h.categoria === "AUSTERIDAD" && p && p.reqAusteridad === false) return false;
+        return true;
+      });
     }
 
     function calcularAvanceProc(p) {
-      const hitos = state.db.hitos || HITOS_INICIALES;
+      const hitos = getHitosAplicables(p);
       if (!hitos.length) return 0;
-      const completados = p.hitosEstado ? Object.values(p.hitosEstado).filter(h => h && h.completado).length : 0;
+      const completados = p.hitosEstado
+        ? hitos.filter(h => p.hitosEstado[h.id] && p.hitosEstado[h.id].completado).length
+        : 0;
       return Math.round((completados / hitos.length) * 100);
     }
 
     function getUltimoHito(p) {
-      const hitos = state.db.hitos || HITOS_INICIALES;
+      const hitos = getHitosAplicables(p);
       let ultimo = "Sin iniciar";
       if (!p.hitosEstado) return ultimo;
       for (let i = hitos.length - 1; i >= 0; i--) {
@@ -680,6 +717,9 @@
             <option value="Alerta" ${state.filtros.semaforo==='Alerta'?'selected':''}>Alerta</option>
             <option value="Muy retrasado" ${state.filtros.semaforo==='Muy retrasado'?'selected':''}>Muy retrasado</option>
           </select>
+          <button onclick="abrirModalCargaMasiva()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow cursor-pointer">
+            📋 Carga Masiva (Excel)
+          </button>
           <button onclick="abrirModalNuevoProcedimiento()" class="px-4 py-2 rounded-xl bg-[#691c32] hover:bg-[#521426] text-white text-xs font-bold shadow cursor-pointer">
             + Nuevo Procedimiento
           </button>
@@ -753,713 +793,132 @@
     }
 
     // =========================================================================
-    // PESTAÑA 2: PROCEDIMIENTOS CONSOLIDADOS
+    // MODALES: NUEVO PROCEDIMIENTO, CARGA MASIVA EXCEL, CHECKLIST, AMPLIACIÓN 20%, PAGO, ELIMINAR, CORTES
     // =========================================================================
-    function renderConsolidados() {
-      const lista = getProcedimientosVisibles().filter(p => p.modalidad === "Consolidado");
-      return `
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <h2 class="text-base font-extrabold text-slate-900">Procedimientos Consolidados</h2>
-            <p class="text-xs text-slate-500">El área convocante lleva el proceso conjunto mientras cada unidad adherida cumple sus requisitos previos individuales.</p>
-          </div>
-          <button onclick="abrirModalNuevoProcedimiento('Consolidado')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow cursor-pointer">
-            + Nuevo Procedimiento Consolidado
-          </button>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-          ${lista.length === 0 ? `
-            <p class="text-center text-xs text-slate-400 py-8">No hay procedimientos consolidados registrados todavía. Crea uno desde "+ Nuevo Procedimiento Consolidado".</p>
-          ` : `
-            <div class="space-y-4">
-              ${lista.map(p => `
-                <div class="border border-slate-200 rounded-xl p-4">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">${p.tipo}</span>
-                      <span class="font-extrabold text-slate-900 ml-2">${p.folio || "PENDIENTE"}</span>
-                      <div class="text-xs font-semibold text-slate-700 mt-1">${p.objeto} — Convoca: ${p.unidad}</div>
-                    </div>
-                    <div class="flex gap-2">
-                      <button onclick="abrirModalAdherir('${p.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs cursor-pointer">+ Adherir Unidad</button>
-                      <button onclick="abrirModalChecklist('${p.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs cursor-pointer">Ver Hitos</button>
-                    </div>
-                  </div>
-                  ${(p.adheridas || []).length > 0 ? `
-                    <div class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-2">
-                      ${p.adheridas.map(a => `
-                        <div class="text-[11px] bg-slate-50 rounded-lg px-3 py-2 flex justify-between">
-                          <span class="font-semibold text-slate-800">${a.unidad}</span>
-                          <span class="text-slate-600">Partida ${a.partida} · ${formatMoney(a.monto)}</span>
-                        </div>
-                      `).join("")}
-                    </div>
-                  ` : ""}
-                </div>
-              `).join("")}
-            </div>
-          `}
-        </div>
-      `;
+    function abrirModalCargaMasiva() {
+      state.modal = {
+        type: "carga_masiva",
+        texto: "",
+        preview: []
+      };
+      render();
     }
 
-    // =========================================================================
-    // PESTAÑA 3: CHECKLIST DE HITOS (SIN COMPUERTA DE VALIDACIÓN RM)
-    // =========================================================================
-    function renderChecklistTab() {
-      const procs = getProcedimientosVisibles();
-      return `
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-          <h2 class="text-base font-extrabold text-slate-900 mb-1">Checklist de Hitos y Notificaciones</h2>
-          <p class="text-xs text-slate-500 mb-4">Las unidades notifican directamente el avance y lo que les va informando Recursos Materiales.</p>
-          ${procs.length === 0 ? `
-            <p class="text-center text-xs text-slate-400 py-8">Registra primero un procedimiento para actualizar sus hitos.</p>
-          ` : `
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              ${procs.map(p => {
-                const av = calcularAvanceProc(p);
-                return `
-                  <div class="border border-slate-200 rounded-xl p-4 flex items-center justify-between gap-3">
-                    <div>
-                      <div class="text-xs font-extrabold text-slate-900">${p.folio || "PENDIENTE"} · ${p.tipo}</div>
-                      <div class="text-xs text-slate-600">${p.objeto}</div>
-                      <div class="text-[11px] text-slate-400 mt-0.5">${p.unidad}</div>
-                    </div>
-                    <div class="text-right">
-                      <div class="text-sm font-extrabold text-[#691c32]">${av}%</div>
-                      <button onclick="abrirModalChecklist('${p.id}')" class="mt-1 px-3 py-1 rounded-lg bg-[#691c32] text-white text-[11px] font-bold cursor-pointer">Actualizar</button>
-                    </div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-          `}
-        </div>
-      `;
+    function parsearPegadoExcel(texto) {
+      if (!texto || !texto.trim()) return [];
+      const lineas = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const isUnidad = state.user && state.user.rol === "unidad";
+      const out = [];
+
+      lineas.forEach((linea, idx) => {
+        const cols = linea.split("\t").map(c => c.trim());
+        if (cols.length < 2) return;
+        // Saltar encabezado si el usuario lo copió
+        if (idx === 0 && /folio|objeto|unidad|partida/i.test(cols.join(" "))) return;
+
+        const folio = cols[0] || "PENDIENTE";
+        const tipoRaw = (cols[1] || "LPN").toUpperCase();
+        const tipo = ["LPN", "ITP", "AD"].includes(tipoRaw) ? tipoRaw : "LPN";
+        const modalidadRaw = (cols[2] || "Ordinario").toLowerCase();
+        const modalidad = modalidadRaw.includes("consolid") ? "Consolidado" : "Ordinario";
+        const unidadTxt = isUnidad ? state.user.unidad : (cols[3] || state.db.unidades[0].nombre);
+        const foundU = state.db.unidades.find(u => u.nombre.toLowerCase() === unidadTxt.toLowerCase()) ||
+                       state.db.unidades.find(u => u.nombre.toLowerCase().includes(unidadTxt.toLowerCase()));
+        const unidad = foundU ? foundU.nombre : (isUnidad ? state.user.unidad : unidadTxt);
+        const sector = foundU ? foundU.sector : (isUnidad ? state.user.sector : "Central");
+        const objeto = cols[4] || "Sin objeto especificado";
+        const partida = (cols[5] || "31101").replace(/[^\d]/g, "") || "31101";
+        const monto = Number((cols[6] || "0").replace(/[$,\s]/g, "")) || 0;
+        const reqValidacion = cols[7] ? !/^(no|false|0)$/i.test(cols[7]) : true;
+        const reqAusteridad = cols[8] ? /^(si|sí|true|1|x)$/i.test(cols[8]) : false;
+
+        out.push({
+          id: "proc_" + Date.now() + "_" + idx + "_" + Math.floor(Math.random() * 1000),
+          folio,
+          tipo,
+          modalidad,
+          unidad,
+          sector,
+          objeto,
+          partidas: [{ codigo: partida, monto }],
+          reqValidacion,
+          reqAusteridad,
+          hitosEstado: {},
+          adheridas: [],
+          contrato: null,
+          ampliaciones: [],
+          pagos: []
+        });
+      });
+
+      return out;
     }
 
-    // =========================================================================
-    // PESTAÑA 4: CONTRATOS FORMALIZADOS + AMPLIACIÓN HASTA 20%
-    // =========================================================================
-    function renderFormalizados() {
-      const formalizados = getProcedimientosVisibles().filter(p => p.contrato && p.contrato.numero);
-      return `
-        <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-5 mb-4">
-          <h2 class="text-base font-extrabold text-slate-900">Contratos Formalizados y Comprometidos en SICOP</h2>
-          <p class="text-xs text-slate-500">Se alimenta automáticamente al registrar la Firma del Contrato. Permite registrar ampliaciones hasta por un tope del 20% del monto base.</p>
-        </div>
+    function actualizarPreviewCargaMasiva() {
+      const ta = document.getElementById("cmTexto");
+      const cont = document.getElementById("cmPreviewContainer");
+      const btn = document.getElementById("cmBtnImportar");
+      if (!ta || !state.modal) return;
+      state.modal.texto = ta.value;
+      const lista = parsearPegadoExcel(ta.value);
+      state.modal.preview = lista;
 
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-[#064e3b] text-white text-[11px] font-extrabold uppercase tracking-wider">
-                  <th class="px-4 py-3">No. de Contrato</th>
-                  <th class="px-4 py-3">Unidad Administrativa</th>
-                  <th class="px-4 py-3">Objeto</th>
-                  <th class="px-4 py-3">Proveedor Adjudicado</th>
-                  <th class="px-4 py-3">Monto Base / Ampliaciones</th>
-                  <th class="px-4 py-3">Vigencia</th>
-                  <th class="px-4 py-3 text-right">Acciones</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 text-xs">
-                ${formalizados.length === 0 ? `
-                  <tr><td colspan="7" class="px-4 py-12 text-center text-slate-400">Aún no hay contratos formalizados registrados.</td></tr>
-                ` : formalizados.map(p => {
-                  const base = Number(p.contrato.monto || 0);
-                  const ampTotal = (p.ampliaciones || []).reduce((s, a) => s + Number(a.monto || 0), 0);
-                  const tope = base * 0.20;
-                  return `
-                    <tr class="hover:bg-slate-50">
-                      <td class="px-4 py-3 font-extrabold text-slate-900">${p.contrato.numero}</td>
-                      <td class="px-4 py-3">${p.unidad}</td>
-                      <td class="px-4 py-3">${p.objeto}</td>
-                      <td class="px-4 py-3">${p.contrato.proveedor || "—"}</td>
-                      <td class="px-4 py-3">
-                        <div class="font-bold text-slate-900">${formatMoney(base + ampTotal)}</div>
-                        <div class="text-[10px] text-slate-500">Base: ${formatMoney(base)} | Amp: ${formatMoney(ampTotal)} (Tope 20%: ${formatMoney(tope)})</div>
-                      </td>
-                      <td class="px-4 py-3">${p.contrato.vigencia || "—"}</td>
-                      <td class="px-4 py-3 text-right">
-                        <button onclick="abrirModalAmpliacion('${p.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-[11px] cursor-pointer">
-                          + Ampliación (20%)
-                        </button>
-                      </td>
-                    </tr>
-                  `;
-                }).join("")}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }
+      if (btn) {
+        btn.disabled = lista.length === 0;
+        btn.textContent = lista.length > 0 ? `Importar ${lista.length} procedimiento(s)` : "Importar procedimientos";
+      }
 
-    // =========================================================================
-    // PESTAÑA 5: RECURSO COMPROMETIDO Y PAGOS
-    // =========================================================================
-    function renderComprometido() {
-      const formalizados = getProcedimientosVisibles().filter(p => p.contrato && p.contrato.numero);
-      const totalComprometido = formalizados.reduce((s, p) => {
-        const base = Number(p.contrato.monto || 0);
-        const amp = (p.ampliaciones || []).reduce((a, x) => a + Number(x.monto || 0), 0);
-        return s + base + amp;
-      }, 0);
-      const totalPagado = formalizados.reduce((s, p) => {
-        return s + (p.pagos || []).reduce((a, x) => a + Number(x.monto || 0), 0);
-      }, 0);
-      const pct = totalComprometido > 0 ? Math.round((totalPagado / totalComprometido) * 100) : 0;
-
-      return `
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-4">
-          <h2 class="text-base font-extrabold text-slate-900">Recurso Comprometido y Seguimiento de Pagos</h2>
-          <p class="text-xs text-slate-500 mb-3">Se habilita automáticamente al contar con contrato firmado. Registra cada pago efectuado para actualizar el avance financiero y su semáforo.</p>
-          <div class="flex flex-wrap gap-2">
-            <span class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold">Total Comprometido: ${formatMoney(totalComprometido)}</span>
-            <span class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-bold">Total Pagado: ${formatMoney(totalPagado)}</span>
-            <span class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold">Avance Comprometido: ${pct}%</span>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-[#0f172a] text-white text-[11px] font-extrabold uppercase tracking-wider">
-                  <th class="px-4 py-3">No. de Contrato</th>
-                  <th class="px-4 py-3">Unidad Administrativa</th>
-                  <th class="px-4 py-3">Proveedor / Objeto</th>
-                  <th class="px-4 py-3">Monto Comprometido</th>
-                  <th class="px-4 py-3">Monto Pagado</th>
-                  <th class="px-4 py-3">Saldo por Ejercer</th>
-                  <th class="px-4 py-3 text-center">Avance y Semáforo</th>
-                  <th class="px-4 py-3 text-right">Pagos</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 text-xs">
-                ${formalizados.length === 0 ? `
-                  <tr><td colspan="8" class="px-4 py-12 text-center text-slate-400">Aún no hay contratos firmados con recurso comprometido. Formaliza un contrato en el checklist para habilitar esta sección.</td></tr>
-                ` : formalizados.map(p => {
-                  const comp = Number(p.contrato.monto || 0) + (p.ampliaciones || []).reduce((a, x) => a + Number(x.monto || 0), 0);
-                  const pag = (p.pagos || []).reduce((a, x) => a + Number(x.monto || 0), 0);
-                  const saldo = Math.max(0, comp - pag);
-                  const av = comp > 0 ? Math.round((pag / comp) * 100) : 0;
-                  const sem = getSemaforoInfo(av, 70);
-                  return `
+      if (cont) {
+        if (lista.length === 0) {
+          cont.innerHTML = `<div class="text-center text-[11px] text-slate-400 py-4">Pega filas desde Excel arriba para ver la vista previa aquí.</div>`;
+        } else {
+          cont.innerHTML = `
+            <div class="overflow-x-auto max-h-56 border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse text-[11px]">
+                <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0">
+                  <tr>
+                    <th class="px-2.5 py-1.5">Folio</th>
+                    <th class="px-2.5 py-1.5">Tipo</th>
+                    <th class="px-2.5 py-1.5">Unidad</th>
+                    <th class="px-2.5 py-1.5">Objeto</th>
+                    <th class="px-2.5 py-1.5">Partida</th>
+                    <th class="px-2.5 py-1.5 text-right">Monto</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${lista.map(p => `
                     <tr>
-                      <td class="px-4 py-3 font-bold">${p.contrato.numero}</td>
-                      <td class="px-4 py-3">${p.unidad}</td>
-                      <td class="px-4 py-3">${p.contrato.proveedor || "—"}<div class="text-[11px] text-slate-500">${p.objeto}</div></td>
-                      <td class="px-4 py-3 font-bold">${formatMoney(comp)}</td>
-                      <td class="px-4 py-3 font-bold text-emerald-700">${formatMoney(pag)}</td>
-                      <td class="px-4 py-3 font-bold text-slate-700">${formatMoney(saldo)}</td>
-                      <td class="px-4 py-3 text-center"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${sem.bg} ${sem.text}">${av}% · ${sem.label}</span></td>
-                      <td class="px-4 py-3 text-right">
-                        <button onclick="abrirModalPago('${p.id}')" class="px-3 py-1 rounded-lg bg-[#0f172a] text-white text-[11px] font-bold cursor-pointer">+ Pago</button>
-                      </td>
+                      <td class="px-2.5 py-1.5 font-bold">${p.folio}</td>
+                      <td class="px-2.5 py-1.5">${p.tipo}</td>
+                      <td class="px-2.5 py-1.5">${p.unidad}</td>
+                      <td class="px-2.5 py-1.5">${p.objeto}</td>
+                      <td class="px-2.5 py-1.5">${p.partidas[0].codigo}</td>
+                      <td class="px-2.5 py-1.5 text-right font-bold">${formatMoney(p.partidas[0].monto)}</td>
                     </tr>
-                  `;
-                }).join("")}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // PESTAÑA 6: CONTRATOS MARCO
-    // =========================================================================
-    function renderMarco() {
-      const lista = state.db.contratosMarco || [];
-      return `
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-4 flex items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base font-extrabold text-slate-900">Participación en Contratos Marco</h2>
-            <p class="text-xs text-slate-500">Registro informativo separado; no afecta los porcentajes ni semáforos de desempeño de las unidades.</p>
-          </div>
-          <button onclick="abrirModalMarco()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">+ Registrar Marco</button>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-indigo-50 text-indigo-900 text-[11px] font-extrabold uppercase tracking-wider">
-                <th class="px-4 py-3">Folio / Referencia</th>
-                <th class="px-4 py-3">Unidad Participante</th>
-                <th class="px-4 py-3">Bien o Servicio</th>
-                <th class="px-4 py-3">Partidas Cap. 3000</th>
-                <th class="px-4 py-3 text-right">Monto Estimado</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 text-xs">
-              ${lista.length === 0 ? `
-                <tr><td colspan="5" class="px-4 py-12 text-center text-slate-400">No hay registros en Contratos Marco.</td></tr>
-              ` : lista.map(m => `
-                <tr>
-                  <td class="px-4 py-3 font-bold">${m.folio}</td>
-                  <td class="px-4 py-3">${m.unidad}</td>
-                  <td class="px-4 py-3">${m.bien}</td>
-                  <td class="px-4 py-3">${m.partida}</td>
-                  <td class="px-4 py-3 text-right font-bold">${formatMoney(m.monto)}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // PESTAÑA 7: SEMÁFORO POR SECTOR (23 CENTRAL + 12 COORDINADOS)
-    // =========================================================================
-    function renderTablaSector(titulo, sector, headerColor) {
-      const unidades = state.db.unidades.filter(u => u.sector === sector);
-      const procsAll = state.db.procedimientos || [];
-      const corte = getProximoCorte();
-
-      let totProc = 0, totFirm = 0, totAdj = 0, totFallo = 0, totEnt = 0, totPend = 0;
-      const rows = unidades.map(u => {
-        const up = procsAll.filter(p => p.unidad === u.nombre);
-        const firm = up.filter(p => p.contrato && p.contrato.numero).length;
-        const adj = up.filter(p => p.hitosEstado && p.hitosEstado.h11 && p.hitosEstado.h11.completado).length;
-        const fallo = up.filter(p => p.hitosEstado && p.hitosEstado.h10 && p.hitosEstado.h10.completado).length;
-        const ent = up.filter(p => p.hitosEstado && p.hitosEstado.h9 && p.hitosEstado.h9.completado).length;
-        const pend = Math.max(0, up.length - firm);
-        const av = up.length ? Math.round(up.reduce((s, p) => s + calcularAvanceProc(p), 0) / up.length) : 0;
-        const sem = getSemaforoInfo(av, corte.meta);
-
-        totProc += up.length; totFirm += firm; totAdj += adj; totFallo += fallo; totEnt += ent; totPend += pend;
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="px-4 py-2.5 font-semibold text-slate-800">${u.nombre}</td>
-            <td class="px-3 py-2.5 text-center">${up.length}</td>
-            <td class="px-3 py-2.5 text-center">${firm}</td>
-            <td class="px-3 py-2.5 text-center">${adj}</td>
-            <td class="px-3 py-2.5 text-center">${fallo}</td>
-            <td class="px-3 py-2.5 text-center">${ent}</td>
-            <td class="px-3 py-2.5 text-center">${pend}</td>
-            <td class="px-3 py-2.5 text-center font-bold">${av}%</td>
-            <td class="px-3 py-2.5 text-center"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${sem.bg} ${sem.text}">${sem.label}</span></td>
-          </tr>
-        `;
-      }).join("");
-
-      return `
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-5">
-          <div class="px-5 py-3.5 border-b border-slate-100 font-extrabold text-sm ${sector==='Central'?'text-[#691c32]':'text-[#0f172a]'}">${titulo}</div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="${headerColor} text-white text-[10px] font-extrabold uppercase tracking-wider">
-                  <th class="px-4 py-3">Unidad / Entidad</th>
-                  <th class="px-3 py-3 text-center">No. de Proc.</th>
-                  <th class="px-3 py-3 text-center">Contrato Firmado y SICOP</th>
-                  <th class="px-3 py-3 text-center">Adjudicados</th>
-                  <th class="px-3 py-3 text-center">Con Fecha de Fallo</th>
-                  <th class="px-3 py-3 text-center">Entrega Exp. a Materiales</th>
-                  <th class="px-3 py-3 text-center">Pendientes</th>
-                  <th class="px-3 py-3 text-center">% Avance</th>
-                  <th class="px-3 py-3 text-center">Semáforo</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 text-xs">
-                ${rows}
-                <tr class="bg-slate-100 font-extrabold text-slate-900">
-                  <td class="px-4 py-3">PROCEDIMIENTOS TOTALES</td>
-                  <td class="px-3 py-3 text-center">${totProc}</td>
-                  <td class="px-3 py-3 text-center">${totFirm}</td>
-                  <td class="px-3 py-3 text-center">${totAdj}</td>
-                  <td class="px-3 py-3 text-center">${totFallo}</td>
-                  <td class="px-3 py-3 text-center">${totEnt}</td>
-                  <td class="px-3 py-3 text-center">${totPend}</td>
-                  <td class="px-3 py-3 text-center">—</td>
-                  <td class="px-3 py-3 text-center">—</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderSemaforo() {
-      return `
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-4">
-          <h2 class="text-base font-extrabold text-slate-900">Tablero Consolidado por Sector (Central y Coordinados)</h2>
-          <p class="text-xs text-slate-500">Muestra exclusivamente las 23 unidades de Sector Central y las 12 entidades de Sector Coordinados.</p>
-        </div>
-        ${renderTablaSector("Sector Central — Seguimiento Consolidado (23 Unidades)", "Central", "bg-[#691c32]")}
-        ${renderTablaSector("Sector Coordinados — Seguimiento Consolidado (12 Entidades)", "Coordinados", "bg-[#0f172a]")}
-      `;
-    }
-
-    // =========================================================================
-    // PESTAÑA 8: SIMULADOR CIERRE SICOP (SOLO SUPERVISIÓN)
-    // =========================================================================
-    function renderSimulador() {
-      const s = state.simulador;
-      const procs = state.db.procedimientos || [];
-      const diasDisponibles = calcularDiasHabiles(s.fechaCierre);
-
-      let enTiempo = 0, enRiesgo = 0;
-      const rows = procs.map(p => {
-        const av = calcularAvanceProc(p);
-        const plazoBase = p.tipo === "LPN" ? s.plazoLPN : p.tipo === "ITP" ? s.plazoITP : s.plazoAD;
-        const diasRest = Math.max(0, Math.round(plazoBase * (1 - av / 100)));
-        const riesgo = diasRest > diasDisponibles && av < 100;
-        if (riesgo) enRiesgo++; else enTiempo++;
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="px-4 py-3 font-bold">${p.folio || "PENDIENTE"}</td>
-            <td class="px-4 py-3">${p.unidad}</td>
-            <td class="px-4 py-3 font-bold">${p.tipo}</td>
-            <td class="px-4 py-3 text-center font-bold">${av}%</td>
-            <td class="px-4 py-3 text-center">${diasRest} días</td>
-            <td class="px-4 py-3 text-center">${riesgo ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-bold">Riesgo de Subejercicio</span>' : '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">En Tiempo</span>'}</td>
-          </tr>
-        `;
-      }).join("");
-
-      return `
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
-          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-            <div>
-              <h2 class="text-base font-extrabold text-slate-900">Simulador de Cierre Presupuestal SICOP</h2>
-              <p class="text-xs text-slate-500">Ajusta la fecha límite de compromiso y los plazos estimados por modalidad para detectar riesgos de subejercicio.</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <label class="text-xs font-bold text-slate-600">Fecha Cierre SICOP:</label>
-              <input type="date" value="${s.fechaCierre}" onchange="state.simulador.fechaCierre=this.value;render();" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-5 bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <div>
-              <div class="flex justify-between text-xs font-bold mb-1"><span>Plazo LPN:</span><span class="text-[#691c32]">${s.plazoLPN} días</span></div>
-              <input type="range" min="15" max="90" value="${s.plazoLPN}" oninput="state.simulador.plazoLPN=Number(this.value);render();" class="w-full accent-[#691c32]" />
-            </div>
-            <div>
-              <div class="flex justify-between text-xs font-bold mb-1"><span>Plazo ITP:</span><span class="text-[#691c32]">${s.plazoITP} días</span></div>
-              <input type="range" min="10" max="60" value="${s.plazoITP}" oninput="state.simulador.plazoITP=Number(this.value);render();" class="w-full accent-[#691c32]" />
-            </div>
-            <div>
-              <div class="flex justify-between text-xs font-bold mb-1"><span>Plazo AD:</span><span class="text-[#691c32]">${s.plazoAD} días</span></div>
-              <input type="range" min="3" max="30" value="${s.plazoAD}" oninput="state.simulador.plazoAD=Number(this.value);render();" class="w-full accent-[#691c32]" />
-            </div>
-          </div>
-
-          <div class="text-xs font-bold text-slate-700">
-            Escenario actual: <span class="text-emerald-700">${enTiempo} procedimientos comprometen antes del cierre SICOP</span> y <span class="text-rose-700">${enRiesgo} presentan riesgo de subejercicio</span>.
-          </div>
-
-          <div class="overflow-x-auto border border-slate-200 rounded-xl">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-[#0f172a] text-white text-[11px] font-extrabold uppercase">
-                  <th class="px-4 py-3">Folio</th>
-                  <th class="px-4 py-3">Unidad</th>
-                  <th class="px-4 py-3">Tipo</th>
-                  <th class="px-4 py-3 text-center">Avance</th>
-                  <th class="px-4 py-3 text-center">Días Rest. Est.</th>
-                  <th class="px-4 py-3 text-center">Diagnóstico SICOP</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 text-xs">
-                ${procs.length === 0 ? `<tr><td colspan="6" class="px-4 py-10 text-center text-slate-400">Sin procedimientos activos para simular.</td></tr>` : rows}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // PESTAÑA 9: HISTÓRICO Y DESEMPEÑO ANUAL
-    // =========================================================================
-    function renderHistorico() {
-      const procs = getProcedimientosVisibles();
-      const prom = procs.length ? Math.round(procs.reduce((s, p) => s + calcularAvanceProc(p), 0) / procs.length) : 0;
-      const units = state.db.unidades;
-
-      return `
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-4 flex items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base font-extrabold text-slate-900">Métricas de Comportamiento, Histórico de Cortes y Comparativa</h2>
-            <p class="text-xs text-slate-500">Evalúa el índice de desempeño por unidad administrativa.</p>
-          </div>
-          <button onclick="guardarCorteHistorico()" class="px-4 py-2 rounded-xl bg-[#691c32] hover:bg-[#521426] text-white text-xs font-bold cursor-pointer">+ Guardar Corte Histórico Hoy</button>
-        </div>
-
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
-          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-[10px] font-bold text-slate-500 uppercase">Índice Desempeño Global</div><div class="text-2xl font-extrabold text-[#691c32] mt-1">${prom} pts</div></div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-[10px] font-bold text-slate-500 uppercase">Procedimientos</div><div class="text-2xl font-extrabold text-slate-900 mt-1">${procs.length}</div></div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-[10px] font-bold text-slate-500 uppercase">Cortes Guardados</div><div class="text-2xl font-extrabold text-indigo-700 mt-1">${(state.db.historico || []).length}</div></div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-4"><div class="text-[10px] font-bold text-slate-500 uppercase">Unidades Activas</div><div class="text-2xl font-extrabold text-emerald-700 mt-1">${units.length}</div></div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-5 py-3 border-b border-slate-100 font-extrabold text-sm">1. Radiografía de Comportamiento por Unidad Administrativa (${state.ejercicio})</div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-[#0f172a] text-white text-[10px] font-extrabold uppercase">
-                  <th class="px-4 py-3">Unidad Administrativa</th>
-                  <th class="px-3 py-3 text-center">Sector</th>
-                  <th class="px-3 py-3 text-center">Proc.</th>
-                  <th class="px-3 py-3 text-center">Avance Prom.</th>
-                  <th class="px-3 py-3 text-center">Índice</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 text-xs">
-                ${units.map(u => {
-                  const up = procs.filter(p => p.unidad === u.nombre);
-                  const av = up.length ? Math.round(up.reduce((s, p) => s + calcularAvanceProc(p), 0) / up.length) : 0;
-                  return `
-                    <tr>
-                      <td class="px-4 py-2.5 font-semibold">${u.nombre}</td>
-                      <td class="px-3 py-2.5 text-center">${u.sector}</td>
-                      <td class="px-3 py-2.5 text-center">${up.length}</td>
-                      <td class="px-3 py-2.5 text-center font-bold">${av}%</td>
-                      <td class="px-3 py-2.5 text-center">${up.length ? `<span class="px-2 py-0.5 rounded bg-slate-100 font-bold">${av} pts</span>` : '<span class="text-slate-400">Sin datos</span>'}</td>
-                    </tr>
-                  `;
-                }).join("")}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // PESTAÑA 10: POBALINES, UNIDADES, USUARIOS, HITOS Y BITÁCORA (SOLO SUPERVISIÓN)
-    // =========================================================================
-    function renderConfig() {
-      const centralUsr = state.db.usuarios.filter(u => u.sector === "Central");
-      const coordUsr = state.db.usuarios.filter(u => u.sector === "Coordinados");
-      const supUsr = state.db.usuarios.filter(u => u.rol === "supervisor" || u.rol === "secretaria");
-
-      return `
-        <div class="space-y-5">
-          <!-- 1. Umbrales POBALINES -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-            <h3 class="text-sm font-extrabold text-slate-900 mb-1">1. Umbrales Máximos de Actuación (POBALINES / Art. 42 LAASSP — Sin IVA)</h3>
-            <p class="text-xs text-slate-500 mb-4">Si una Adjudicación Directa supera el monto máximo configurado, se exigirá Dictamen de Excepción.</p>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Monto Máximo Adjudicación Directa ($)</label>
-                <input id="pobAD" type="number" value="${state.db.pobalines.maxAD}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Monto Máximo Invitación a 3 ($)</label>
-                <input id="pobITP" type="number" value="${state.db.pobalines.maxITP}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
-              </div>
-              <button onclick="guardarPOBALINES()" class="py-2.5 px-4 rounded-xl bg-[#691c32] hover:bg-[#521426] text-white text-xs font-bold cursor-pointer">
-                Guardar Umbrales POBALINES
-              </button>
-            </div>
-          </div>
-
-          <!-- 2 y 3. Unidades y Usuarios divididos por Sector -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-              <h3 class="text-sm font-extrabold text-slate-900 mb-3">2. Unidades Oficiales (23 Central / 12 Coordinados)</h3>
-              <div class="max-h-96 overflow-y-auto space-y-1.5 pr-1">
-                ${state.db.unidades.map(u => `
-                  <div class="flex items-center justify-between text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
-                    <span class="font-semibold text-slate-800">${u.nombre}</span>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">${u.sector}</span>
-                  </div>
-                `).join("")}
-              </div>
-            </div>
-
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-              <div class="flex items-center justify-between mb-3">
-                <h3 class="text-sm font-extrabold text-slate-900">3. Usuarios y Contraseñas</h3>
-                <button onclick="abrirModalNuevoUsuario()" class="px-3 py-1.5 rounded-lg bg-[#691c32] hover:bg-[#521426] text-white text-[11px] font-bold cursor-pointer">+ Nuevo Usuario</button>
-              </div>
-              <div class="max-h-96 overflow-y-auto space-y-3 pr-1">
-                <div>
-                  <div class="text-[10px] font-extrabold uppercase text-[#691c32] mb-1">Supervisión y Ejecutivo</div>
-                  ${supUsr.map(u => `
-                    <div class="flex items-center justify-between gap-2 text-xs bg-amber-50/70 border border-amber-200 rounded-lg px-3 py-2 mb-1">
-                      <div>
-                        <div class="font-bold text-slate-900">${u.nombre}</div>
-                        <div class="text-[11px] text-slate-600">Usuario: <b>${u.usuario}</b> · Rol: ${u.rol}</div>
-                      </div>
-                      <button onclick="abrirModalEditarUsuario('${u.id}')" class="px-2.5 py-1 rounded-md bg-white border border-amber-300 text-[#691c32] font-bold text-[11px] hover:bg-amber-100 cursor-pointer">Editar</button>
-                    </div>
                   `).join("")}
-                </div>
-                <div>
-                  <div class="text-[10px] font-extrabold uppercase text-[#691c32] mb-1">Sector Central (23 Unidades)</div>
-                  ${centralUsr.map(u => `
-                    <div class="flex items-center justify-between gap-2 text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 mb-1">
-                      <div>
-                        <div class="font-bold text-slate-800">${u.nombre}</div>
-                        <div class="text-[11px] text-slate-500"><b>${u.usuario}</b> · ${u.unidad}</div>
-                      </div>
-                      <button onclick="abrirModalEditarUsuario('${u.id}')" class="px-2.5 py-1 rounded-md bg-white border border-slate-300 text-slate-700 font-bold text-[11px] hover:bg-slate-100 cursor-pointer">Editar</button>
-                    </div>
-                  `).join("")}
-                </div>
-                <div>
-                  <div class="text-[10px] font-extrabold uppercase text-[#0f172a] mb-1">Sector Coordinados (12 Entidades)</div>
-                  ${coordUsr.map(u => `
-                    <div class="flex items-center justify-between gap-2 text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 mb-1">
-                      <div>
-                        <div class="font-bold text-slate-800">${u.nombre}</div>
-                        <div class="text-[11px] text-slate-500"><b>${u.usuario}</b> · ${u.unidad}</div>
-                      </div>
-                      <button onclick="abrirModalEditarUsuario('${u.id}')" class="px-2.5 py-1 rounded-md bg-white border border-slate-300 text-slate-700 font-bold text-[11px] hover:bg-slate-100 cursor-pointer">Editar</button>
-                    </div>
-                  `).join("")}
-                </div>
-              </div>
+                </tbody>
+              </table>
             </div>
-          </div>
-
-          <!-- 4. Bitácora de Operaciones -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-            <h3 class="text-sm font-extrabold text-slate-900 mb-3">4. Bitácora de Operaciones (Altas, Eliminaciones y Modificaciones)</h3>
-            ${(state.db.bitacora || []).length === 0 ? `
-              <p class="text-xs text-slate-400">Sin movimientos registrados aún.</p>
-            ` : `
-              <div class="max-h-72 overflow-y-auto divide-y divide-slate-100 text-xs">
-                ${state.db.bitacora.map(b => `
-                  <div class="py-2 flex flex-wrap justify-between gap-2">
-                    <div>
-                      <span class="font-extrabold text-[#691c32]">${b.accion}</span>
-                      <span class="text-slate-700 ml-1">${b.detalle}</span>
-                    </div>
-                    <div class="text-[11px] text-slate-500">${b.actor} · ${b.fecha}</div>
-                  </div>
-                `).join("")}
-              </div>
-            `}
-          </div>
-        </div>
-      `;
+          `;
+        }
+      }
     }
 
-    // =========================================================================
-    // DASHBOARD EJECUTIVO PARA USUARIO "SECRETARIA"
-    // =========================================================================
-    function renderDashboardSecretaria() {
-      const procs = state.db.procedimientos || [];
-      const central = procs.filter(p => p.sector === "Central");
-      const coord = procs.filter(p => p.sector === "Coordinados");
-      const avGlobal = procs.length ? Math.round(procs.reduce((s, p) => s + calcularAvanceProc(p), 0) / procs.length) : 0;
-      const avCentral = central.length ? Math.round(central.reduce((s, p) => s + calcularAvanceProc(p), 0) / central.length) : 0;
-      const avCoord = coord.length ? Math.round(coord.reduce((s, p) => s + calcularAvanceProc(p), 0) / coord.length) : 0;
-      const lpn = procs.filter(p => p.tipo === "LPN").length;
-      const itp = procs.filter(p => p.tipo === "ITP").length;
-      const ad = procs.filter(p => p.tipo === "AD").length;
-      const maxTipo = Math.max(1, lpn, itp, ad);
+    function ejecutarCargaMasiva() {
+      const lista = (state.modal && state.modal.preview) || [];
+      if (lista.length === 0) return;
 
-      const formalizados = procs.filter(p => p.contrato && p.contrato.numero);
-      const montoComprometido = formalizados.reduce((s, p) => s + Number(p.contrato.monto || 0) + (p.ampliaciones || []).reduce((a, x) => a + Number(x.monto || 0), 0), 0);
-      const montoPagado = formalizados.reduce((s, p) => s + (p.pagos || []).reduce((a, x) => a + Number(x.monto || 0), 0), 0);
+      lista.slice().reverse().forEach(p => {
+        state.db.procedimientos.unshift(p);
+        enviarOperacionSheets({ op: "upsert_proc", item: p });
+      });
 
-      const corte = getProximoCorte();
-      const semGlobal = getSemaforoInfo(avGlobal, corte.meta);
-
-      return `
-        <div class="space-y-5">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div>
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#691c32]">Tablero Ejecutivo de Desempeño</span>
-              <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Panorama General de Contrataciones</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Resumen en tiempo real de avance, presupuesto comprometido y semáforos por sector.</p>
-            </div>
-            <div class="flex items-center gap-3 px-4 py-3 rounded-2xl ${semGlobal.bg}">
-              <span class="w-4 h-4 rounded-full ${semGlobal.dot}"></span>
-              <div>
-                <div class="text-[10px] font-bold uppercase ${semGlobal.text}">Semáforo Global</div>
-                <div class="text-sm font-extrabold ${semGlobal.text}">${semGlobal.label} (${avGlobal}%)</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5">
-              <div class="text-xs font-semibold text-slate-500">Procedimientos Totales</div>
-              <div class="text-3xl font-extrabold text-slate-900 mt-1">${procs.length}</div>
-              <div class="text-[11px] text-slate-400 mt-1">Central: ${central.length} · Coordinados: ${coord.length}</div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-5">
-              <div class="text-xs font-semibold text-slate-500">Contratos Formalizados</div>
-              <div class="text-3xl font-extrabold text-emerald-700 mt-1">${formalizados.length}</div>
-              <div class="text-[11px] text-slate-400 mt-1">Con compromiso en SICOP</div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-5">
-              <div class="text-xs font-semibold text-slate-500">Monto Comprometido</div>
-              <div class="text-2xl font-extrabold text-slate-900 mt-2">${formatMoney(montoComprometido)}</div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-5">
-              <div class="text-xs font-semibold text-slate-500">Monto Pagado</div>
-              <div class="text-2xl font-extrabold text-indigo-700 mt-2">${formatMoney(montoPagado)}</div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <!-- Gráfica de Barras por Sector -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-              <h3 class="text-sm font-extrabold text-slate-900 mb-4">Avance Promedio por Sector</h3>
-              <div class="space-y-4">
-                <div>
-                  <div class="flex justify-between text-xs font-bold mb-1"><span>Sector Central (23 Unidades)</span><span class="text-[#691c32]">${avCentral}%</span></div>
-                  <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
-                    <div class="h-full bg-[#691c32] rounded-full transition-all" style="width:${avCentral}%"></div>
-                  </div>
-                </div>
-                <div>
-                  <div class="flex justify-between text-xs font-bold mb-1"><span>Sector Coordinados (12 Entidades)</span><span class="text-indigo-700">${avCoord}%</span></div>
-                  <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
-                    <div class="h-full bg-indigo-600 rounded-full transition-all" style="width:${avCoord}%"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Gráfica por Tipo de Procedimiento -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-              <h3 class="text-sm font-extrabold text-slate-900 mb-4">Distribución por Tipo (LPN / ITP / AD)</h3>
-              <div class="space-y-4">
-                <div>
-                  <div class="flex justify-between text-xs font-bold mb-1"><span>LPN — Licitación Pública</span><span>${lpn}</span></div>
-                  <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
-                    <div class="h-full bg-emerald-600 rounded-full" style="width:${Math.round((lpn/maxTipo)*100)}%"></div>
-                  </div>
-                </div>
-                <div>
-                  <div class="flex justify-between text-xs font-bold mb-1"><span>ITP — Invitación a Cuando Menos 3</span><span>${itp}</span></div>
-                  <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
-                    <div class="h-full bg-amber-500 rounded-full" style="width:${Math.round((itp/maxTipo)*100)}%"></div>
-                  </div>
-                </div>
-                <div>
-                  <div class="flex justify-between text-xs font-bold mb-1"><span>AD — Adjudicación Directa</span><span>${ad}</span></div>
-                  <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
-                    <div class="h-full bg-slate-700 rounded-full" style="width:${Math.round((ad/maxTipo)*100)}%"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          ${renderTablaSector("Semáforo Sector Central (23 Unidades)", "Central", "bg-[#691c32]")}
-          ${renderTablaSector("Semáforo Sector Coordinados (12 Entidades)", "Coordinados", "bg-[#0f172a]")}
-        </div>
-      `;
+      registrarBitacora("CARGA MASIVA EXCEL", `Se importaron ${lista.length} procedimiento(s) mediante copiado/pegado.`);
+      guardarEstado();
+      state.modal = null;
+      showToast(`Se importaron ${lista.length} procedimiento(s) correctamente.`);
     }
 
-    // =========================================================================
-    // MODALES: NUEVO PROCEDIMIENTO, CHECKLIST, AMPLIACIÓN 20%, PAGO, ELIMINAR, CORTES
-    // =========================================================================
     function abrirModalNuevoProcedimiento(modalidadDefault = "Ordinario") {
       const isUnidad = state.user.rol === "unidad";
       const unidadDef = isUnidad ? state.user.unidad : state.db.unidades[0].nombre;
@@ -1470,9 +929,47 @@
         tipo: "LPN",
         modalidad: modalidadDefault,
         unidad: unidadDef,
-        sector: sectorDef
+        sector: sectorDef,
+        reqValidacion: true,
+        reqAusteridad: false
       };
       render();
+    }
+
+    function verificarAlertaPOBALINES() {
+      const tipoEl = document.getElementById("npTipo");
+      const montoEl = document.getElementById("npMonto");
+      const alertEl = document.getElementById("npPobalinesAlert");
+      if (!tipoEl || !montoEl || !alertEl) return;
+
+      const tipo = tipoEl.value;
+      const monto = Number(montoEl.value || 0);
+      const maxAD = Number((state.db.pobalines && state.db.pobalines.maxAD) || 550000);
+      const maxITP = Number((state.db.pobalines && state.db.pobalines.maxITP) || 2450000);
+
+      let msg = "";
+      let cls = "bg-amber-50 border-amber-300 text-amber-900";
+
+      if (monto > 0) {
+        if (tipo === "AD" && monto > maxAD) {
+          msg = `⚠ ALERTA POBALINES: El monto (${formatMoney(monto)}) rebasa el tope máximo de Adjudicación Directa (${formatMoney(maxAD)}). Requiere Dictamen de Excepción o cambiar a ITP/LPN.`;
+          cls = "bg-rose-50 border-rose-300 text-rose-800";
+        } else if (tipo === "ITP" && monto > maxITP) {
+          msg = `⚠ ALERTA POBALINES: El monto (${formatMoney(monto)}) rebasa el tope máximo de Invitación a 3 (${formatMoney(maxITP)}). Debe realizarse como Licitación Pública Nacional (LPN).`;
+          cls = "bg-rose-50 border-rose-300 text-rose-800";
+        } else if (tipo === "LPN" && monto <= maxITP) {
+          msg = `ℹ Nota POBALINES: El monto (${formatMoney(monto)}) está dentro de los umbrales de ${monto <= maxAD ? "AD (" + formatMoney(maxAD) + ")" : "ITP (" + formatMoney(maxITP) + ")"}.`;
+          cls = "bg-amber-50 border-amber-300 text-amber-900";
+        }
+      }
+
+      if (msg) {
+        alertEl.className = `rounded-xl border px-3 py-2 text-[11px] font-bold ${cls}`;
+        alertEl.textContent = msg;
+        alertEl.classList.remove("hidden");
+      } else {
+        alertEl.classList.add("hidden");
+      }
     }
 
     function actualizarSectorPorUnidad(nombreUnidad) {
@@ -1495,6 +992,8 @@
       const objeto = document.getElementById("npObjeto").value.trim();
       const partida = document.getElementById("npPartida").value;
       const monto = Number(document.getElementById("npMonto").value || 0);
+      const reqValidacion = Boolean(document.getElementById("npReqValidacion").checked);
+      const reqAusteridad = Boolean(document.getElementById("npReqAusteridad").checked);
 
       const nuevo = {
         id: "proc_" + Date.now(),
@@ -1505,6 +1004,8 @@
         sector,
         objeto,
         partidas: [{ codigo: partida, monto }],
+        reqValidacion,
+        reqAusteridad,
         hitosEstado: {},
         adheridas: [],
         contrato: null,
@@ -1823,6 +1324,44 @@
       if (!state.modal) return "";
       const m = state.modal;
 
+      if (m.type === "carga_masiva") {
+        return `
+          <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+            <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+              <div class="bg-emerald-800 px-6 py-4 flex justify-between items-center text-white">
+                <div>
+                  <h3 class="font-extrabold text-sm">Carga Masiva — Copiar y Pegar desde Excel</h3>
+                  <p class="text-[11px] text-emerald-100">Copia las filas de tu Excel y pégalas directamente en el recuadro inferior</p>
+                </div>
+                <button onclick="state.modal=null;render();" class="text-white/80 hover:text-white font-bold cursor-pointer">✕</button>
+              </div>
+              <div class="p-6 space-y-4 text-xs overflow-y-auto">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-[11px] text-emerald-900">
+                  <b>Orden sugerido de columnas en Excel:</b><br/>
+                  <span class="font-mono">Folio | Tipo (LPN/ITP/AD) | Modalidad | Unidad | Objeto | Partida | Monto | Validación Presup. (SI/NO) | Austeridad (SI/NO)</span>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Pega aquí tus filas copiadas de Excel:</label>
+                  <textarea id="cmTexto" rows="6" oninput="actualizarPreviewCargaMasiva()"
+                    placeholder="Ejemplo (copia y pega desde Excel con columnas separadas por tabulador):&#10;PENDIENTE	LPN	Ordinario	Centro Cultural Helénico	Servicio de limpieza integral	35801	1500000	SI	NO"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-emerald-700">${m.texto || ""}</textarea>
+                </div>
+                <div id="cmPreviewContainer">
+                  <div class="text-center text-[11px] text-slate-400 py-4">Pega filas desde Excel arriba para ver la vista previa aquí.</div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                  <button type="button" onclick="state.modal=null;render();" class="px-4 py-2 rounded-xl bg-slate-100 font-bold cursor-pointer">Cancelar</button>
+                  <button id="cmBtnImportar" type="button" disabled onclick="ejecutarCargaMasiva()"
+                    class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:bg-slate-300 text-white font-bold cursor-pointer">
+                    Importar procedimientos
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
       if (m.type === "nuevo_proc") {
         const isUnidad = state.user.rol === "unidad";
         return `
@@ -1838,12 +1377,30 @@
                   <label class="block font-bold text-slate-600 mb-1.5">Tipo de Procedimiento</label>
                   <div class="grid grid-cols-3 gap-2 mb-2">
                     ${["LPN", "ITP", "AD"].map(t => `
-                      <button type="button" onclick="state.modal.tipo='${t}';document.getElementById('npTipo').value='${t}';render();"
+                      <button type="button" onclick="state.modal.tipo='${t}';document.getElementById('npTipo').value='${t}';verificarAlertaPOBALINES();render();"
                         class="py-2 rounded-xl border font-extrabold transition cursor-pointer ${m.tipo===t?'bg-[#691c32] text-white border-[#691c32]':'bg-slate-50 text-slate-700 border-slate-300'}">
                         ${t}
                       </button>
                     `).join("")}
                   </div>
+                  <select id="npTipo" onchange="state.modal.tipo=this.value;verificarAlertaPOBALINES();" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold">
+                    <option value="LPN" ${m.tipo==='LPN'?'selected':''}>LPN — Licitación Pública Nacional</option>
+                    <option value="ITP" ${m.tipo==='ITP'?'selected':''}>ITP — Invitación a Cuando Menos 3 Personas</option>
+                    <option value="AD" ${m.tipo==='AD'?'selected':''}>AD — Adjudicación Directa</option>
+                  </select>
+                </div>
+
+                <!-- Requisitos Previos: Validación Presupuestal y Dictamen de Austeridad -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                  <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-800">
+                    <input id="npReqValidacion" type="checkbox" ${m.reqValidacion !== false ? "checked" : ""} onchange="state.modal.reqValidacion=this.checked;" class="w-4 h-4 accent-[#691c32]" />
+                    <span>Requiere Validación Presupuestal</span>
+                  </label>
+                  <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-800">
+                    <input id="npReqAusteridad" type="checkbox" ${m.reqAusteridad ? "checked" : ""} onchange="state.modal.reqAusteridad=this.checked;" class="w-4 h-4 accent-[#691c32]" />
+                    <span>Requiere Dictamen de Austeridad</span>
+                  </label>
+                </div>
                   <select id="npTipo" onchange="state.modal.tipo=this.value;" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold">
                     <option value="LPN" ${m.tipo==='LPN'?'selected':''}>LPN — Licitación Pública Nacional</option>
                     <option value="ITP" ${m.tipo==='ITP'?'selected':''}>ITP — Invitación a Cuando Menos 3 Personas</option>
@@ -1893,9 +1450,11 @@
                   </div>
                   <div>
                     <label class="block font-bold text-slate-600 mb-1">Monto Estimado ($)</label>
-                    <input id="npMonto" type="number" step="0.01" required value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+                    <input id="npMonto" type="number" step="0.01" required value="0" oninput="verificarAlertaPOBALINES()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
                   </div>
                 </div>
+
+                <div id="npPobalinesAlert" class="hidden"></div>
 
                 <div class="flex justify-end gap-2 pt-2">
                   <button type="button" onclick="state.modal=null;render();" class="px-4 py-2 rounded-xl bg-slate-100 font-bold cursor-pointer">Cancelar</button>
@@ -1921,7 +1480,7 @@
                 <button onclick="state.modal=null;render();" class="text-white/80 hover:text-white font-bold cursor-pointer">✕</button>
               </div>
               <div class="p-5 overflow-y-auto space-y-2.5 text-xs">
-                ${state.db.hitos.map(h => {
+                ${getHitosAplicables(p).map(h => {
                   const est = (p.hitosEstado && p.hitosEstado[h.id]) || {};
                   const pdfLink = (est.pdfUrl || "").trim();
                   return `
